@@ -3,415 +3,410 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>TopoCraft - Network Topology Map Creator</title>
-  
-  <!-- Tailwind CSS & Lucide Icons -->
+  <title>Network Topology Map Creator</title>
   <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/lucide@latest"></script>
-  
   <script>
     tailwind.config = {
       darkMode: 'class',
       theme: {
         extend: {
           colors: {
-            brand: {
-              50: '#eff6ff',
-              100: '#dbeafe',
-              500: '#3b82f6',
-              600: '#2563eb',
-              700: '#1d4ed8'
-            }
+            brand: { 50: '#f0f9ff', 100: '#e0f2fe', 500: '#0284c7', 600: '#0284c7', 700: '#0369a1' }
           }
         }
       }
-    };
+    }
   </script>
-
+  <script src="https://unpkg.com/lucide@latest"></script>
   <style>
-    .grid-bg {
+    .bg-grid-pattern {
       background-size: 20px 20px;
-      background-image: 
-        linear-gradient(to right, rgba(148, 163, 184, 0.1) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(148, 163, 184, 0.1) 1px, transparent 1px);
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.2) 1px, transparent 1px);
     }
-    .dark .grid-bg {
-      background-image: 
-        linear-gradient(to right, rgba(51, 65, 85, 0.2) 1px, transparent 1px),
-        linear-gradient(to bottom, rgba(51, 65, 85, 0.2) 1px, transparent 1px);
+    .dark .bg-grid-pattern {
+      background-image: radial-gradient(circle, rgba(148, 163, 184, 0.12) 1px, transparent 1px);
     }
-    @keyframes dash {
-      to {
-        stroke-dashoffset: -20;
-      }
+    .edge-line {
+      transition: stroke 0.2s ease, stroke-width 0.2s ease;
     }
-    .packet-flow {
+    .edge-line:hover {
+      stroke-width: 4px;
+      cursor: pointer;
+    }
+    @keyframes pulse-flow {
+      0% { stroke-dashoffset: 24; }
+      100% { stroke-dashoffset: 0; }
+    }
+    .animated-flow {
       stroke-dasharray: 6 6;
-      animation: dash 1s linear infinite;
+      animation: pulse-flow 1.2s linear infinite;
     }
-    /* Custom Scrollbar for sidebars */
-    ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+    .node-group {
+      cursor: grab;
+      user-select: none;
     }
-    ::-webkit-scrollbar-track {
-      background: transparent;
+    .node-group:active {
+      cursor: grabbing;
     }
-    ::-webkit-scrollbar-thumb {
-      background: #cbd5e1;
-      border-radius: 3px;
+    /* Hide scrollbars for slick tabs */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
     }
-    .dark ::-webkit-scrollbar-thumb {
-      background: #475569;
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
     }
   </style>
 </head>
-<body class="h-full bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 font-sans flex flex-col overflow-hidden select-none">
+<body class="h-full w-full bg-slate-50 dark:bg-slate-900 text-slate-800 dark:text-slate-100 flex flex-col font-sans overflow-hidden select-none">
 
-  <!-- HEADER TOOLBAR -->
-  <header class="bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 shrink-0 z-20 shadow-sm">
-    <div class="flex items-center gap-3">
-      <div class="flex items-center gap-2 font-bold text-lg text-blue-600 dark:text-blue-400">
-        <div class="p-1.5 bg-blue-100 dark:bg-blue-900/50 rounded-lg">
-          <i data-lucide="network" class="w-5 h-5"></i>
+  <header class="h-14 bg-white dark:bg-slate-800 border-b border-slate-200 dark:border-slate-700 px-4 flex items-center justify-between shrink-0 z-20 gap-2">
+    <!-- Left Logo & Project Tabs -->
+    <div class="flex items-center gap-3 min-w-0">
+      <div class="flex items-center gap-2 font-bold text-base text-blue-600 dark:text-blue-400 shrink-0">
+        <div class="p-1.5 bg-blue-100 dark:bg-blue-900/50 rounded-xl">
+          <i data-lucide="network" class="w-5 h-5 text-blue-600 dark:text-blue-400"></i>
         </div>
-        <span>TopoCraft</span>
+        <span class="hidden sm:inline tracking-tight">TopoCraft</span>
       </div>
 
-      <!-- Project Name & Version Inputs -->
-      <div class="hidden sm:flex items-center gap-2 border-l border-slate-200 dark:border-slate-700 pl-3">
-        <input type="text" id="inp-project-name" value="Network Map" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-700/50 focus:bg-white dark:focus:bg-slate-800 text-sm font-semibold px-2 py-1 rounded border border-transparent focus:border-blue-500 outline-none transition-all w-36 sm:w-48" title="Project Name" />
-        <span class="text-slate-400 text-xs">v</span>
-        <input type="text" id="inp-project-version" value="1.0" class="bg-transparent hover:bg-slate-100 dark:hover:bg-slate-700/50 focus:bg-white dark:focus:bg-slate-800 text-xs font-mono px-1.5 py-1 rounded border border-transparent focus:border-blue-500 outline-none transition-all w-12" title="Version" />
+      <div class="h-5 w-[1px] bg-slate-200 dark:bg-slate-700 shrink-0 hidden sm:block"></div>
+
+      <!-- Tabs Bar -->
+      <div id="project-tabs" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar py-1 min-w-0 max-w-md sm:max-w-xl">
+        <!-- Dynamic tabs injected here -->
       </div>
-    </div>
 
-    <!-- Mode Selector & Interaction Controls -->
-    <div class="flex items-center gap-1.5 bg-slate-100 dark:bg-slate-700/60 p-1 rounded-xl text-xs font-medium">
-      <button id="btn-mode-select" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm font-semibold transition-all" title="Select & Drag Mode (Shortcut: V)">
-        <i data-lucide="pointer" class="w-3.5 h-3.5"></i>
-        <span data-i18n="modeSelect">Select</span>
-      </button>
-      <button id="btn-mode-connect" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all" title="Connect Nodes Mode (Shortcut: C)">
-        <i data-lucide="cable" class="w-3.5 h-3.5"></i>
-        <span data-i18n="modeConnect">Connect</span>
-      </button>
-      <button id="btn-mode-view" class="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all" title="View Only / Read-Only Mode (Shortcut: E)">
-        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
-        <span data-i18n="modeView">View Mode</span>
-      </button>
-    </div>
-
-    <!-- Action Buttons -->
-    <div class="flex items-center gap-2">
-      <!-- Grid Snap Toggle -->
-      <button id="btn-toggle-grid" class="p-2 rounded-lg text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-all border border-slate-200 dark:border-slate-700" title="Toggle Grid Snap (Shortcut: G)">
-        <i data-lucide="grid-3x3" class="w-4 h-4"></i>
+      <button id="btn-new-blank-project" class="p-1.5 rounded-lg border border-dashed border-slate-300 dark:border-slate-600 hover:border-blue-500 hover:text-blue-500 text-slate-500 text-xs font-medium flex items-center gap-1 shrink-0 transition-colors" title="Create Blank Project">
+        <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+        <span class="hidden md:inline" data-i18n="blankMap">Blank Map</span>
       </button>
 
-      <!-- Language Switch -->
-      <button id="btn-toggle-lang" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 transition-all border border-slate-200 dark:border-slate-700 flex items-center gap-1">
-        <i data-lucide="globe" class="w-3.5 h-3.5"></i>
-        <span id="lang-code-display">EN</span>
-      </button>
-
-      <!-- Projects Manager -->
-      <button id="btn-manage-projects" class="flex items-center gap-1.5 px-3 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-700 dark:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-600 rounded-lg text-xs font-semibold transition-all border border-slate-200 dark:border-slate-700">
+      <button id="btn-open-projects-manager" class="p-1.5 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 text-xs font-medium flex items-center gap-1 shrink-0 transition-colors" title="Manage Saved Projects">
         <i data-lucide="folder-open" class="w-3.5 h-3.5"></i>
-        <span data-i18n="projects">Projects</span>
+        <span class="hidden md:inline" data-i18n="projects">Projects</span>
+      </button>
+    </div>
+
+    <!-- Center Mode Controls -->
+    <div class="flex items-center bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-700/80 shrink-0">
+      <button id="btn-mode-select" class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm" title="Select and move devices (Key: V)">
+        <i data-lucide="mouse-pointer" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline" data-i18n="modeSelect">Select</span>
+      </button>
+      <button id="btn-mode-connect" class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" title="Connect devices with cables (Key: C)">
+        <i data-lucide="cable" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline" data-i18n="modeConnect">Connect</span>
+      </button>
+      <button id="btn-mode-view" class="px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200" title="Read-only view mode (Key: E)">
+        <i data-lucide="eye" class="w-3.5 h-3.5"></i>
+        <span class="hidden lg:inline" data-i18n="modeView">View Mode</span>
+      </button>
+    </div>
+
+    <!-- Right Actions & Export -->
+    <div class="flex items-center gap-2 shrink-0">
+      <!-- Dark Mode Toggle Button -->
+      <button id="btn-toggle-theme" class="p-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center justify-center" title="Toggle Light/Dark Theme">
+        <i id="theme-icon" data-lucide="moon" class="w-4 h-4"></i>
       </button>
 
-      <!-- Import/Export Menu Dropdown -->
+      <!-- Language Selector Button -->
+      <button id="btn-toggle-lang" class="px-2.5 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-700 transition-colors flex items-center gap-1" title="Switch Language / Cambiar Idioma">
+        <i data-lucide="languages" class="w-3.5 h-3.5"></i>
+        <span id="lang-indicator">EN</span>
+      </button>
+
+      <!-- Export Menu Dropdown -->
       <div class="relative">
-        <button id="btn-export-menu" class="flex items-center gap-1.5 px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold transition-all shadow-sm">
+        <button id="btn-export-menu" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition-all">
           <i data-lucide="download" class="w-3.5 h-3.5"></i>
-          <span data-i18n="export">Export</span>
-          <i data-lucide="chevron-down" class="w-3 h-3"></i>
+          <span class="hidden sm:inline" data-i18n="export">Export</span>
+          <i data-lucide="chevron-down" class="w-3 h-3 opacity-70"></i>
         </button>
 
-        <div id="export-dropdown" class="hidden absolute right-0 mt-1 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 text-xs">
-          <button id="btn-import-json" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+        <div id="export-dropdown" class="hidden absolute right-0 mt-2 w-48 bg-white dark:bg-slate-800 rounded-xl shadow-xl border border-slate-200 dark:border-slate-700 py-1.5 z-50 text-xs">
+          <button id="btn-import-json" class="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700/60 flex items-center gap-2">
             <i data-lucide="upload" class="w-3.5 h-3.5 text-blue-500"></i>
             <span data-i18n="importJson">Import JSON File</span>
           </button>
-          <div class="my-1 border-t border-slate-100 dark:border-slate-700"></div>
-          <button id="btn-export-json" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
-            <i data-lucide="file-json" class="w-3.5 h-3.5 text-emerald-500"></i>
+          <div class="my-1 border-t border-slate-200 dark:border-slate-700"></div>
+          <button id="btn-export-json" class="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700/60 flex items-center gap-2">
+            <i data-lucide="file-code" class="w-3.5 h-3.5 text-emerald-500"></i>
             <span data-i18n="exportJson">Export JSON</span>
           </button>
-          <button id="btn-export-png" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
-            <i data-lucide="image" class="w-3.5 h-3.5 text-purple-500"></i>
+          <button id="btn-export-png" class="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700/60 flex items-center gap-2">
+            <i data-lucide="image" class="w-3.5 h-3.5 text-indigo-500"></i>
             <span data-i18n="exportPng">Export PNG Image</span>
           </button>
-          <button id="btn-export-pdf" class="w-full text-left px-3.5 py-2 hover:bg-slate-100 dark:hover:bg-slate-700 flex items-center gap-2 text-slate-700 dark:text-slate-200">
+          <button id="btn-export-pdf" class="w-full px-3 py-2 text-left hover:bg-slate-100 dark:hover:bg-slate-700/60 flex items-center gap-2">
             <i data-lucide="file-text" class="w-3.5 h-3.5 text-rose-500"></i>
             <span data-i18n="exportPdf">PDF Network Report</span>
           </button>
         </div>
       </div>
-      
-      <input type="file" id="input-file-json" accept=".json" class="hidden" />
     </div>
   </header>
 
-  <!-- PROJECT TABS BAR -->
-  <div class="bg-slate-100 dark:bg-slate-800/80 border-b border-slate-200 dark:border-slate-700 px-3 py-1 flex items-center gap-2 overflow-x-auto shrink-0 text-xs">
-    <div id="project-tabs-container" class="flex items-center gap-1.5 overflow-x-auto">
-      <!-- Dynamic Project Tabs Inserted Here -->
-    </div>
-    
-    <button id="btn-tab-blank" class="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-all shrink-0 flex items-center gap-1 px-2" title="New Empty Map">
-      <i data-lucide="plus" class="w-3.5 h-3.5"></i>
-      <span data-i18n="blankMap">Blank Map</span>
-    </button>
-    <button id="btn-tab-sample" class="p-1 text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-200 dark:hover:bg-slate-700 rounded transition-all shrink-0 flex items-center gap-1 px-2" title="New Sample Topology">
-      <i data-lucide="sparkles" class="w-3.5 h-3.5 text-amber-500"></i>
-      <span data-i18n="sampleMap">Sample Map</span>
-    </button>
-  </div>
+  <!-- Hidden File Input for Importing JSON -->
+  <input type="file" id="input-json-file" accept=".json" class="hidden" />
 
-  <!-- MAIN WORKSPACE LAYOUT -->
   <div class="flex-1 flex overflow-hidden relative">
-
-    <!-- LEFT PALETTE / VIEW MODE ELEMENTS LIST -->
-    <aside id="left-sidebar" class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0 z-10 transition-all duration-300">
+    
+    <!-- LEFT SIDEBAR: Device Palette OR View Mode Explorer -->
+    <aside id="left-sidebar" class="w-64 bg-white dark:bg-slate-800 border-r border-slate-200 dark:border-slate-700 flex flex-col shrink-0 z-10 shadow-sm transition-all">
       
-      <!-- PALETTE HEADER / SEARCH -->
-      <div class="p-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-        <h2 id="sidebar-title" class="font-bold text-xs uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="devicePalette">
-          Device Palette
-        </h2>
-        <span id="node-count-badge" class="px-2 py-0.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-full text-[10px] font-semibold">
-          0 devices
-        </span>
+      <!-- PALETTE HEADER (Select / Connect Modes) -->
+      <div id="palette-header" class="p-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400" data-i18n="devicePalette">Device Palette</h2>
+        <span class="text-[10px] text-slate-400 bg-slate-100 dark:bg-slate-700 px-1.5 py-0.5 rounded" data-i18n="clickToAdd">Click to add</span>
       </div>
 
-      <!-- EDIT MODE: DEVICE PALETTE LIST -->
-      <div id="palette-container" class="flex-1 overflow-y-auto p-3 space-y-2">
-        <p class="text-[11px] text-slate-400 dark:text-slate-500 mb-2" data-i18n="clickToAdd">Click or drag devices onto canvas:</p>
-
-        <div class="grid grid-cols-1 gap-1.5">
-          <button data-device-type="router" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="router" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceRouter">Core Router</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descRouter">L3 Routing & WAN Gateway</div>
-            </div>
-          </button>
-
-          <button data-device-type="modem" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="radio" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceModem">Modem / Gateway</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descModem">ISP Modem & Broadband</div>
-            </div>
-          </button>
-
-          <button data-device-type="switch" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="network" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceSwitch">Managed Switch</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descSwitch">L2 Network Switch</div>
-            </div>
-          </button>
-
-          <button data-device-type="ap" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="wifi" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceAp">Wireless AP</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descAp">Multi-band Access Point</div>
-            </div>
-          </button>
-
-          <button data-device-type="server" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="server" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceServer">Server</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descServer">Application & Data Server</div>
-            </div>
-          </button>
-
-          <button data-device-type="host" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="monitor" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceHost">Workstation PC</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descHost">Desktop Endpoint Client</div>
-            </div>
-          </button>
-
-          <button data-device-type="mobile" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="smartphone" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceMobile">Mobile Client</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descMobile">Smartphone / Tablet</div>
-            </div>
-          </button>
-
-          <button data-device-type="firewall" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-red-100 dark:bg-red-900/50 text-red-600 dark:text-red-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="shield-alert" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceFirewall">Firewall Appliance</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descFirewall">Security & Inspection</div>
-            </div>
-          </button>
-
-          <button data-device-type="cloud" class="btn-add-device flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
-            <div class="p-2 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform">
-              <i data-lucide="cloud" class="w-4 h-4"></i>
-            </div>
-            <div>
-              <div class="text-xs font-semibold" data-i18n="deviceCloud">ISP / Cloud WAN</div>
-              <div class="text-[10px] text-slate-400" data-i18n="descCloud">External Internet WAN</div>
-            </div>
-          </button>
+      <!-- EXPLORER HEADER (View Mode) -->
+      <div id="explorer-header" class="p-3 border-b border-slate-200 dark:border-slate-700 hidden">
+        <div class="flex items-center justify-between mb-2">
+          <h2 class="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">Map Explorer</h2>
+          <span class="text-[10px] bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 px-2 py-0.5 rounded-full font-semibold">View Mode</span>
+        </div>
+        <div class="relative">
+          <input type="text" id="inp-search-elements" placeholder="Search devices, IP, MAC, location..." data-i18n-placeholder="searchPlaceholder" class="w-full pl-8 pr-3 py-1.5 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs border border-transparent focus:border-blue-500 outline-none" />
+          <i data-lucide="search" class="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-2.5"></i>
         </div>
       </div>
 
-      <!-- VIEW MODE: ELEMENTS LIST EXPLORER (SEARCHABLE) -->
-      <div id="explorer-container" class="hidden flex-1 flex flex-col overflow-hidden p-3">
-        <div class="relative mb-3">
-          <i data-lucide="search" class="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-slate-400"></i>
-          <input type="text" id="inp-search-elements" placeholder="Search devices or links..." class="w-full bg-slate-100 dark:bg-slate-700 text-xs pl-8 pr-3 py-1.5 rounded-lg border border-transparent focus:border-blue-500 outline-none" />
-        </div>
+      <!-- PALETTE DEVICES LIST -->
+      <div id="palette-list" class="flex-1 overflow-y-auto p-3 space-y-2">
+        <button data-device-type="router" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="router" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceRouter">Core Router</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descRouter">L3 Routing & WAN Gateway</div>
+          </div>
+        </button>
 
-        <div id="elements-list" class="flex-1 overflow-y-auto space-y-1.5 pr-1">
-          <!-- Dynamic List of Devices & Links Rendered Here -->
-        </div>
+        <button data-device-type="modem" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="radio" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceModem">Modem / Gateway</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descModem">ISP Modem & Broadband</div>
+          </div>
+        </button>
+
+        <button data-device-type="switch" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-600 dark:text-indigo-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="network" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceSwitch">Managed Switch</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descSwitch">L2 Network Switch</div>
+          </div>
+        </button>
+
+        <button data-device-type="unmanaged_switch" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 group-hover:scale-110 transition-transform">
+            <i data-lucide="layers" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceUnmanagedSwitch">Unmanaged Switch</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descUnmanagedSwitch">Plug & Play L2 Pass-through</div>
+          </div>
+        </button>
+
+        <button data-device-type="ip_phone" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-teal-100 dark:bg-teal-900/50 text-teal-600 dark:text-teal-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="phone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceIpPhone">IP Phone / VoIP</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descIpPhone">VoIP Extension Terminal</div>
+          </div>
+        </button>
+
+        <button data-device-type="ap" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-purple-100 dark:bg-purple-900/50 text-purple-600 dark:text-purple-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="wifi" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceAp">Wireless AP</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descAp">Multi-band Access Point</div>
+          </div>
+        </button>
+
+        <button data-device-type="server" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="server" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceServer">Server</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descServer">Application & Data Server</div>
+          </div>
+        </button>
+
+        <button data-device-type="host" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-sky-100 dark:bg-sky-900/50 text-sky-600 dark:text-sky-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="monitor" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceHost">Workstation PC</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descHost">Desktop Endpoint Client</div>
+          </div>
+        </button>
+
+        <button data-device-type="mobile" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-pink-100 dark:bg-pink-900/50 text-pink-600 dark:text-pink-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="smartphone" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceMobile">Mobile Client</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descMobile">Smartphone / Tablet</div>
+          </div>
+        </button>
+
+        <button data-device-type="ip_camera" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-orange-100 dark:bg-orange-900/50 text-orange-600 dark:text-orange-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="camera" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceIpCamera">IP Camera</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descIpCamera">CCTV / Surveillance Camera</div>
+          </div>
+        </button>
+
+        <button data-device-type="custom" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-violet-100 dark:bg-violet-900/50 text-violet-600 dark:text-violet-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="cpu" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceCustom">Custom Device</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descCustom">Generic / Other Equipment</div>
+          </div>
+        </button>
+
+        <button data-device-type="firewall" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-rose-100 dark:bg-rose-900/50 text-rose-600 dark:text-rose-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="shield-alert" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceFirewall">Firewall Appliance</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descFirewall">Security & Inspection</div>
+          </div>
+        </button>
+
+        <button data-device-type="cloud" class="btn-add-device w-full flex items-center gap-3 p-2.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:border-blue-500 hover:bg-blue-50/50 dark:hover:bg-blue-900/20 text-left transition-all group">
+          <div class="p-2 rounded-lg bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 group-hover:scale-110 transition-transform">
+            <i data-lucide="cloud" class="w-4 h-4"></i>
+          </div>
+          <div>
+            <div class="text-xs font-semibold" data-i18n="deviceCloud">ISP / Cloud WAN</div>
+            <div class="text-[10px] text-slate-400" data-i18n="descCloud">External Internet WAN</div>
+          </div>
+        </button>
+      </div>
+
+      <!-- VIEW MODE EXPLORER ELEMENTS LIST -->
+      <div id="elements-list" class="flex-1 overflow-y-auto p-2 space-y-1 hidden">
+        <!-- Injected search filtered cards -->
       </div>
     </aside>
 
-    <!-- CANVAS VIEWPORT CONTAINER -->
-    <main class="flex-1 relative overflow-hidden bg-slate-100 dark:bg-slate-950 grid-bg cursor-grab active:cursor-grabbing select-none" id="canvas-container">
-      
-      <!-- SVG Canvas Engine -->
-      <svg id="topology-svg" class="w-full h-full touch-none select-none">
-        <defs>
-          <!-- Arrowhead Marker for Directed Links -->
-          <marker id="arrowhead" viewBox="0 0 10 10" refX="18" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
-            <path d="M 0 0 L 10 5 L 0 10 z" fill="#94a3b8" />
-          </marker>
-        </defs>
-
-        <!-- Main Viewport Transformation Group -->
-        <g id="viewport-group" transform="matrix(1, 0, 0, 1, 0, 0)">
-          <!-- Snap Alignment Guides Layer -->
-          <g id="guides-layer"></g>
-          <!-- Network Edges Layer -->
+    <main class="flex-1 relative bg-slate-100 dark:bg-slate-950 bg-grid-pattern overflow-hidden">
+      <!-- Grid Overlay SVG Canvas -->
+      <svg id="svg-canvas" class="w-full h-full absolute inset-0 cursor-crosshair">
+        <g id="viewport-group">
+          <!-- Edges Layer -->
           <g id="edges-layer"></g>
-          <!-- Draft Connecting Link Line -->
-          <path id="draft-edge" d="" stroke="#3b82f6" stroke-width="2" stroke-dasharray="4 4" fill="none" class="hidden" />
-          <!-- Network Nodes Layer -->
+          <!-- Alignment Snap Guides Layer -->
+          <g id="guides-layer"></g>
+          <!-- Nodes Layer -->
           <g id="nodes-layer"></g>
         </g>
       </svg>
 
-      <!-- Viewport Navigation Floating Toolbar Controls -->
-      <div class="absolute bottom-4 left-4 flex items-center gap-1 bg-white dark:bg-slate-800 p-1 rounded-xl shadow-lg border border-slate-200 dark:border-slate-700 text-xs">
-        <button id="btn-zoom-in" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300" title="Zoom In">
+      <!-- Floating Controls Bar (Bottom Left) -->
+      <div class="absolute bottom-4 left-4 flex items-center gap-1.5 bg-white/90 dark:bg-slate-800/90 backdrop-blur-md p-1.5 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-lg z-10 text-xs">
+        <button id="btn-zoom-in" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors" title="Zoom In">
           <i data-lucide="zoom-in" class="w-4 h-4"></i>
         </button>
-        <button id="btn-zoom-out" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300" title="Zoom Out">
+        <span id="zoom-indicator" class="w-12 text-center font-mono font-semibold text-slate-600 dark:text-slate-300">100%</span>
+        <button id="btn-zoom-out" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors" title="Zoom Out">
           <i data-lucide="zoom-out" class="w-4 h-4"></i>
         </button>
-        <button id="btn-zoom-fit" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300" title="Zoom to Fit">
+        <button id="btn-zoom-reset" class="p-2 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors" title="Reset Zoom & Center">
           <i data-lucide="maximize" class="w-4 h-4"></i>
         </button>
-        <button id="btn-zoom-reset" class="p-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-600 dark:text-slate-300 font-mono text-[11px] px-2" title="Reset Zoom">
-          <span id="zoom-scale-display">100%</span>
+        <div class="h-4 w-[1px] bg-slate-200 dark:bg-slate-700"></div>
+        <button id="btn-toggle-grid" class="px-2 py-1.5 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-xl transition-colors font-medium flex items-center gap-1">
+          <i data-lucide="grid" class="w-3.5 h-3.5"></i>
+          <span id="snap-status">Snap: ON</span>
         </button>
-      </div>
-
-      <!-- World Cursor Coordinate Indicator -->
-      <div class="absolute bottom-4 right-4 bg-white/80 dark:bg-slate-800/80 backdrop-blur-sm px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 text-[10px] font-mono text-slate-500 dark:text-slate-400">
-        <span id="pos-display">0, 0</span>
       </div>
     </main>
 
-    <!-- RIGHT INSPECTOR / CHARACTERISTICS SUMMARY PANEL -->
-    <aside id="inspector-panel" class="w-80 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 flex flex-col shrink-0 z-10 transition-transform duration-300 translate-x-full hidden absolute right-0 top-0 bottom-0 shadow-2xl md:relative md:translate-x-0 md:shadow-none">
-      
-      <!-- INSPECTOR HEADER -->
-      <div class="p-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between bg-slate-50 dark:bg-slate-800/50">
-        <div class="flex items-center gap-2">
+    <aside id="inspector-panel" class="w-80 bg-white dark:bg-slate-800 border-l border-slate-200 dark:border-slate-700 flex flex-col shrink-0 z-10 shadow-lg transition-transform duration-300 translate-x-full hidden">
+      <!-- Inspector Header -->
+      <div class="p-3 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
+        <div class="flex items-center gap-2 min-w-0">
           <div id="inspector-icon" class="p-1.5 rounded-lg bg-blue-100 dark:bg-blue-900/50 text-blue-600 dark:text-blue-400">
             <i data-lucide="sliders" class="w-4 h-4"></i>
           </div>
-          <h2 id="inspector-title" class="font-bold text-xs uppercase tracking-wider text-slate-700 dark:text-slate-200" data-i18n="inspectorTitle">
-            Device Inspector
-          </h2>
+          <h3 id="inspector-title" class="font-bold text-xs truncate" data-i18n="inspectorTitle">Device Inspector</h3>
         </div>
-        
-        <button id="btn-close-inspector" class="p-1 hover:bg-slate-200 dark:hover:bg-slate-700 rounded-lg text-slate-500" title="Close Inspector">
+        <button id="btn-close-inspector" class="p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <!-- INSPECTOR CONTENT BODY (EDIT FORM OR READ-ONLY SUMMARY) -->
+      <!-- Inspector Scrollable Body -->
       <div id="inspector-body" class="flex-1 overflow-y-auto p-4 space-y-4 text-xs">
-        <!-- Dynamic form inputs or Read-Only Characteristics Summary populated here -->
+        <!-- Dynamic Inspector Form / View Card Injected Here -->
       </div>
     </aside>
-
   </div>
 
-  <!-- PROJECTS MANAGER MODAL -->
-  <div id="modal-projects" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-2xl max-h-[80vh] flex flex-col overflow-hidden">
+  <div id="modal-projects-manager" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-2xl overflow-hidden flex flex-col max-h-[85vh]">
       <div class="p-4 border-b border-slate-200 dark:border-slate-700 flex items-center justify-between">
-        <div class="flex items-center gap-2 font-bold text-sm text-slate-800 dark:text-slate-100">
-          <i data-lucide="folder-kanban" class="w-4 h-4 text-blue-500"></i>
+        <div class="flex items-center gap-2 font-bold text-sm">
+          <i data-lucide="folder-open" class="w-4 h-4 text-blue-500"></i>
           <span data-i18n="projectsManager">Projects Library</span>
         </div>
-        <button id="btn-close-modal-projects" class="p-1 hover:bg-slate-100 dark:hover:bg-slate-700 rounded-lg text-slate-500">
+        <button id="btn-close-projects-modal" class="p-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-700 text-slate-400">
           <i data-lucide="x" class="w-4 h-4"></i>
         </button>
       </div>
 
-      <div id="projects-list-container" class="flex-1 overflow-y-auto p-4 space-y-2">
-        <!-- Dynamic Project Cards Rendered Here -->
+      <div id="projects-list-container" class="p-4 overflow-y-auto flex-1 grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Dynamic saved project cards -->
       </div>
 
-      <div class="p-3 border-t border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800/50 flex justify-end gap-2">
-        <button id="btn-modal-new-blank" class="px-3 py-1.5 bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg font-semibold hover:bg-slate-300 text-xs">
-          + Blank Project
+      <div class="p-3 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-700 flex justify-end">
+        <button id="btn-modal-new-blank" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white font-semibold rounded-xl text-xs flex items-center gap-1.5 shadow-sm">
+          <i data-lucide="plus" class="w-4 h-4"></i>
+          <span data-i18n="blankMap">New Blank Map</span>
         </button>
       </div>
     </div>
   </div>
 
-  <!-- GENERIC CONFIRM / ALERT MODAL -->
-  <div id="modal-dialog" class="hidden fixed inset-0 bg-slate-900/50 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-    <div class="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-sm p-5 space-y-4">
+  <!-- General Confirmation / Prompt Modal -->
+  <div id="modal-general" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+    <div class="bg-white dark:bg-slate-800 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-2xl w-full max-w-sm p-5 space-y-4">
       <div class="flex items-center gap-3">
-        <div id="modal-icon-bg" class="p-2 bg-blue-100 dark:bg-blue-900/50 text-blue-600 rounded-xl">
-          <i id="modal-icon" data-lucide="info" class="w-5 h-5"></i>
+        <div id="modal-icon-container" class="p-2.5 rounded-xl bg-amber-100 text-amber-600 dark:bg-amber-900/50 dark:text-amber-400 shrink-0">
+          <i data-lucide="alert-circle" class="w-5 h-5"></i>
         </div>
-        <h3 id="modal-dialog-title" class="font-bold text-sm text-slate-800 dark:text-slate-100">Notification</h3>
+        <div>
+          <h4 id="modal-title" class="font-bold text-sm">Confirm Action</h4>
+          <p id="modal-message" class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mt-0.5">Are you sure you want to proceed?</p>
+        </div>
       </div>
-      <p id="modal-dialog-message" class="text-xs text-slate-600 dark:text-slate-300 leading-relaxed"></p>
-      <div class="flex justify-end gap-2 pt-2">
-        <button id="btn-modal-cancel" class="px-3.5 py-1.5 bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 rounded-lg text-xs font-semibold hover:bg-slate-200 hidden">
-          Cancel
-        </button>
-        <button id="btn-modal-confirm" class="px-3.5 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded-lg text-xs font-semibold">
-          OK
-        </button>
+      <div class="flex items-center justify-end gap-2 pt-2">
+        <button id="btn-modal-cancel" class="px-3 py-1.5 rounded-xl border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-xs font-semibold">Cancel</button>
+        <button id="btn-modal-confirm" class="px-3 py-1.5 rounded-xl bg-blue-600 hover:bg-blue-700 text-white text-xs font-semibold shadow-sm">Confirm</button>
       </div>
     </div>
   </div>
@@ -427,11 +422,15 @@
       modem: 'radio',
       ap: 'wifi',
       switch: 'network',
+      unmanaged_switch: 'layers',
+      ip_phone: 'phone',
+      ip_camera: 'camera',
       server: 'server',
       host: 'monitor',
       mobile: 'smartphone',
       firewall: 'shield-alert',
-      cloud: 'cloud'
+      cloud: 'cloud',
+      custom: 'cpu'
     };
 
     // --- i18n Translation Dictionary ---
@@ -441,13 +440,17 @@
         modeConnect: 'Connect',
         modeView: 'View Mode',
         devicePalette: 'Device Palette',
-        clickToAdd: 'Click or drag devices onto canvas:',
+        clickToAdd: 'Click to add',
         deviceRouter: 'Core Router',
         descRouter: 'L3 Routing & WAN Gateway',
         deviceModem: 'Modem / Gateway',
         descModem: 'ISP Modem & Broadband',
         deviceSwitch: 'Managed Switch',
         descSwitch: 'L2 Network Switch',
+        deviceUnmanagedSwitch: 'Unmanaged Switch',
+        descUnmanagedSwitch: 'Plug & Play L2 Pass-through',
+        deviceIpPhone: 'IP Phone / VoIP',
+        descIpPhone: 'VoIP Extension Terminal',
         deviceAp: 'Wireless AP',
         descAp: 'Multi-band Access Point',
         deviceServer: 'Server',
@@ -456,10 +459,18 @@
         descHost: 'Desktop Endpoint Client',
         deviceMobile: 'Mobile Client',
         descMobile: 'Smartphone / Tablet',
+        deviceIpCamera: 'IP Camera',
+        descIpCamera: 'CCTV / Surveillance Camera',
+        deviceCustom: 'Custom Device',
+        descCustom: 'Generic / Other Equipment',
         deviceFirewall: 'Firewall Appliance',
         descFirewall: 'Security & Inspection',
         deviceCloud: 'ISP / Cloud WAN',
         descCloud: 'External Internet WAN',
+        openProject: 'Open',
+        duplicateProject: 'Duplicate',
+        deleteProject: 'Delete',
+        lastUpdated: 'Updated',
         inspectorTitle: 'Device Inspector',
         export: 'Export',
         importJson: 'Import JSON File',
@@ -470,7 +481,7 @@
         projectsManager: 'Projects Library',
         blankMap: 'Blank Map',
         sampleMap: 'Sample Map',
-        searchPlaceholder: 'Search devices or links...',
+        searchPlaceholder: 'Search devices, IP, MAC, location...',
         summaryTitle: 'Configuration Summary',
         connectedNeighbors: 'Connected Neighbors',
         linkDetails: 'Link Configuration',
@@ -487,20 +498,29 @@
         importErrorTitle: 'Import Error',
         importErrorMsg: 'The selected file is not a valid TopoCraft network topology JSON.',
         importSuccessTitle: 'Import Successful',
-        importSuccessMsg: 'Successfully imported project "{name}" (v{ver}).'
+        importSuccessMsg: 'Successfully imported project "{name}" (v{ver}).',
+        macAddressLabel: 'MAC Address',
+        phoneNumberLabel: 'Phone Number / Extension',
+        locationLabel: 'Location',
+        descriptionLabel: 'Description / Notes',
+        unmanagedNote: 'Unmanaged Layer-2 switch (No IP configuration required)'
       },
       es: {
         modeSelect: 'Seleccionar',
         modeConnect: 'Conectar',
         modeView: 'Modo Vista',
         devicePalette: 'Paleta de Dispositivos',
-        clickToAdd: 'Haz clic o arrastra dispositivos al lienzo:',
+        clickToAdd: 'Haz clic para agregar',
         deviceRouter: 'Router Principal',
         descRouter: 'Enrutamiento L3 y Gateway WAN',
         deviceModem: 'Módem / Gateway',
         descModem: 'Módem ISP y Banda Ancha',
         deviceSwitch: 'Switch Administrable',
         descSwitch: 'Switch de Red L2',
+        deviceUnmanagedSwitch: 'Switch No Administrable',
+        descUnmanagedSwitch: 'Switch L2 Plug & Play',
+        deviceIpPhone: 'Teléfono IP / VoIP',
+        descIpPhone: 'Terminal VoIP / Extensión',
         deviceAp: 'Access Point Wi-Fi',
         descAp: 'Punto de Acceso Multibanda',
         deviceServer: 'Servidor',
@@ -509,10 +529,18 @@
         descHost: 'Equipo Cliente Desktop',
         deviceMobile: 'Cliente Móvil',
         descMobile: 'Smartphone / Tablet',
+        deviceIpCamera: 'Cámara IP',
+        descIpCamera: 'Cámara de Vigilancia / CCTV',
+        deviceCustom: 'Dispositivo Personalizado',
+        descCustom: 'Equipo Genérico / Otro',
         deviceFirewall: 'Firewall',
         descFirewall: 'Seguridad e Inspección',
         deviceCloud: 'Nube / ISP WAN',
         descCloud: 'Conexión a Internet Externa',
+        openProject: 'Abrir',
+        duplicateProject: 'Duplicar',
+        deleteProject: 'Eliminar',
+        lastUpdated: 'Actualizado',
         inspectorTitle: 'Inspector de Dispositivo',
         export: 'Exportar',
         importJson: 'Importar Archivo JSON',
@@ -523,7 +551,7 @@
         projectsManager: 'Biblioteca de Proyectos',
         blankMap: 'Mapa En Blanco',
         sampleMap: 'Mapa de Ejemplo',
-        searchPlaceholder: 'Buscar dispositivos o enlaces...',
+        searchPlaceholder: 'Buscar dispositivos, IP, MAC, ubicación...',
         summaryTitle: 'Resumen de Configuración',
         connectedNeighbors: 'Vecinos Conectados',
         linkDetails: 'Detalles del Enlace',
@@ -540,101 +568,49 @@
         importErrorTitle: 'Error de Importación',
         importErrorMsg: 'El archivo seleccionado no es un JSON de topología TopoCraft válido.',
         importSuccessTitle: 'Importación Exitosa',
-        importSuccessMsg: 'Se importó correctamente el proyecto "{name}" (v{ver}).'
+        importSuccessMsg: 'Se importó correctamente el proyecto "{name}" (v{ver}).',
+        macAddressLabel: 'Dirección MAC',
+        phoneNumberLabel: 'Número de Teléfono / Extensión',
+        locationLabel: 'Ubicación Física',
+        descriptionLabel: 'Descripción / Notas',
+        unmanagedNote: 'Switch Capa 2 No Administrable (Sin configuración IP)'
       }
     };
 
-    // --- Application State ---
+    // --- State Architecture ---
     const state = {
       lang: localStorage.getItem('topocraft_lang') || 'en',
       mode: 'select', // 'select' | 'connect' | 'view'
-      snapToGrid: true,
-      gridSize: 20,
-      activeProjectId: null,
-      currentProjectName: 'Network Map',
-      currentProjectVersion: '1.0',
       projects: [],
+      activeProjectId: null,
+      currentProjectName: 'Enterprise Network Map',
+      currentProjectVersion: '1.0',
       nodes: [],
       edges: [],
       selectedNodeId: null,
       selectedEdgeId: null,
-      connectingSourceId: null,
-      nodeCounter: 1,
-      edgeCounter: 1,
-      // 2D Matrix Pan/Zoom Transformation Matrix State
-      matrix: { scale: 1.0, tx: 0, ty: 0 },
+      connectSourceId: null,
+      isGridSnap: true,
+      gridSize: 20,
+      zoom: 1,
+      panX: 0,
+      panY: 0,
       isPanning: false,
       panStart: { x: 0, y: 0 },
-      draggedNode: null,
+      dragNode: null,
       dragOffset: { x: 0, y: 0 },
-      minScale: 0.2,
-      maxScale: 3.5,
-      activePointers: new Map(),
-      initialPinchDistance: null,
-      initialPinchScale: 1.0
+      nodeCounter: 1
     };
 
-    // --- DOM Cache Elements ---
-    let dom = {};
+    // DOM Elements Cache
+    const dom = {};
 
-    function cacheDom() {
-      dom = {
-        svg: document.getElementById('topology-svg'),
-        viewportGroup: document.getElementById('viewport-group'),
-        nodesLayer: document.getElementById('nodes-layer'),
-        edgesLayer: document.getElementById('edges-layer'),
-        guidesLayer: document.getElementById('guides-layer'),
-        draftEdge: document.getElementById('draft-edge'),
-        btnModeSelect: document.getElementById('btn-mode-select'),
-        btnModeConnect: document.getElementById('btn-mode-connect'),
-        btnModeView: document.getElementById('btn-mode-view'),
-        btnToggleGrid: document.getElementById('btn-toggle-grid'),
-        btnToggleLang: document.getElementById('btn-toggle-lang'),
-        langCodeDisplay: document.getElementById('lang-code-display'),
-        paletteContainer: document.getElementById('palette-container'),
-        explorerContainer: document.getElementById('explorer-container'),
-        elementsList: document.getElementById('elements-list'),
-        inpSearchElements: document.getElementById('inp-search-elements'),
-        sidebarTitle: document.getElementById('sidebar-title'),
-        nodeCountDisplay: document.getElementById('node-count-badge'),
-        inspectorPanel: document.getElementById('inspector-panel'),
-        inspectorTitle: document.getElementById('inspector-title'),
-        inspectorIcon: document.getElementById('inspector-icon'),
-        inspectorBody: document.getElementById('inspector-body'),
-        btnCloseInspector: document.getElementById('btn-close-inspector'),
-        zoomScaleDisplay: document.getElementById('zoom-scale-display'),
-        posDisplay: document.getElementById('pos-display'),
-        modalProjects: document.getElementById('modal-projects'),
-        modalDialog: document.getElementById('modal-dialog')
-      };
-    }
-
-    // --- Translation Helper ---
-    function t(key, params = {}) {
-      let str = (i18n[state.lang] && i18n[state.lang][key]) || i18n.en[key] || key;
-      Object.keys(params).forEach(p => {
-        str = str.replace(`{${p}}`, params[p]);
-      });
-      return str;
-    }
-
-    function applyTranslations() {
-      if (dom.langCodeDisplay) dom.langCodeDisplay.textContent = state.lang.toUpperCase();
-      document.querySelectorAll('[data-i18n]').forEach(el => {
-        const key = el.getAttribute('data-i18n');
-        el.textContent = t(key);
-      });
-      if (dom.inpSearchElements) dom.inpSearchElements.placeholder = t('searchPlaceholder');
-    }
-
-    // --- IndexedDB Local Storage Database Engine ---
-    const DB_NAME = 'TopoCraftDB';
-    const DB_VERSION = 1;
+    // IndexedDB Helper
     let dbInstance = null;
 
-    function initIndexedDB() {
+    async function initIndexedDB() {
       return new Promise((resolve, reject) => {
-        const request = indexedDB.open(DB_NAME, DB_VERSION);
+        const request = indexedDB.open('TopoCraftDB', 1);
         request.onupgradeneeded = (e) => {
           const db = e.target.result;
           if (!db.objectStoreNames.contains('projects')) {
@@ -645,112 +621,568 @@
           dbInstance = e.target.result;
           resolve(dbInstance);
         };
-        request.onerror = (e) => reject(e.target.error);
+        request.onerror = (e) => reject(e);
       });
     }
 
-    async function dbSaveProject(proj) {
+    async function dbSaveProject(project) {
       if (!dbInstance) return;
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const tx = dbInstance.transaction('projects', 'readwrite');
         const store = tx.objectStore('projects');
-        proj.updatedAt = Date.now();
-        store.put(proj);
+        store.put(project);
         tx.oncomplete = () => resolve();
-        tx.onerror = (e) => reject(e.target.error);
       });
     }
 
     async function dbGetAllProjects() {
       if (!dbInstance) return [];
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const tx = dbInstance.transaction('projects', 'readonly');
         const store = tx.objectStore('projects');
         const req = store.getAll();
         req.onsuccess = () => resolve(req.result || []);
-        req.onerror = (e) => reject(e.target.error);
       });
     }
 
     async function dbDeleteProject(id) {
       if (!dbInstance) return;
-      return new Promise((resolve, reject) => {
+      return new Promise((resolve) => {
         const tx = dbInstance.transaction('projects', 'readwrite');
         const store = tx.objectStore('projects');
         store.delete(id);
         tx.oncomplete = () => resolve();
-        tx.onerror = (e) => reject(e.target.error);
       });
     }
 
-    // --- Modal Notification Engine ---
-    function showModal({ title, message, icon = 'info', iconColor = 'blue', showCancel = false, onConfirm = null }) {
-      if (!dom.modalDialog) return;
-      document.getElementById('modal-dialog-title').textContent = title;
-      document.getElementById('modal-dialog-message').textContent = message;
+    // Helper for i18n
+    function t(key, vars = {}) {
+      let val = (i18n[state.lang] && i18n[state.lang][key]) || i18n.en[key] || key;
+      Object.keys(vars).forEach(k => {
+        val = val.replace(`{${k}}`, vars[k]);
+      });
+      return val;
+    }
 
-      const iconBg = document.getElementById('modal-icon-bg');
-      iconBg.className = `p-2 bg-${iconColor}-100 dark:bg-${iconColor}-900/50 text-${iconColor}-600 rounded-xl`;
-      
-      const iconEl = document.getElementById('modal-icon');
-      iconEl.setAttribute('data-lucide', icon);
-      if (window.lucide) lucide.createIcons();
+    // --- Theme Management ---
+    function initTheme() {
+      const savedTheme = localStorage.getItem('topocraft_theme');
+      const systemDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+      const isDark = savedTheme ? savedTheme === 'dark' : systemDark;
 
-      const btnCancel = document.getElementById('btn-modal-cancel');
-      if (showCancel) {
-        btnCancel.classList.remove('hidden');
+      if (isDark) {
+        document.documentElement.classList.add('dark');
       } else {
-        btnCancel.classList.add('hidden');
+        document.documentElement.classList.remove('dark');
+      }
+      updateThemeIcon(isDark);
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('topocraft_theme', isDark ? 'dark' : 'light');
+      updateThemeIcon(isDark);
+    }
+
+    function updateThemeIcon(isDark) {
+      const themeIcon = document.getElementById('theme-icon');
+      if (themeIcon) {
+        themeIcon.setAttribute('data-lucide', isDark ? 'sun' : 'moon');
+        if (window.lucide) lucide.createIcons();
+      }
+    }
+
+    // --- Projects Manager Modal ---
+    async function openProjectsManagerModal() {
+      const container = document.getElementById('projects-list-container');
+      const modal = document.getElementById('modal-projects-manager');
+      if (!container || !modal) return;
+
+      const savedProjects = await dbGetAllProjects();
+      container.innerHTML = '';
+
+      if (savedProjects.length === 0) {
+        container.innerHTML = `<div class="col-span-2 text-center py-8 text-xs text-slate-400">No saved projects found.</div>`;
+      } else {
+        savedProjects.forEach(proj => {
+          const isActive = proj.id === state.activeProjectId;
+          const card = document.createElement('div');
+          card.className = `p-3 rounded-xl border ${
+            isActive ? 'border-blue-500 bg-blue-50/50 dark:bg-blue-900/20' : 'border-slate-200 dark:border-slate-700 bg-slate-50/50 dark:bg-slate-800/50'
+          } flex flex-col justify-between gap-3`;
+
+          const nodeCount = (proj.nodes || []).length;
+          const edgeCount = (proj.edges || []).length;
+          const updatedDate = proj.updatedAt ? new Date(proj.updatedAt).toLocaleDateString() : 'N/A';
+
+          card.innerHTML = `
+            <div>
+              <div class="flex items-center justify-between gap-2">
+                <h4 class="font-bold text-xs truncate ${isActive ? 'text-blue-600 dark:text-blue-400' : ''}">${proj.name}</h4>
+                <span class="text-[10px] px-1.5 py-0.5 rounded bg-slate-200 dark:bg-slate-700 font-mono">v${proj.version}</span>
+              </div>
+              <div class="text-[10px] text-slate-400 mt-1 flex items-center gap-3">
+                <span>${nodeCount} Devices · ${edgeCount} Links</span>
+                <span>${t('lastUpdated')}: ${updatedDate}</span>
+              </div>
+            </div>
+            <div class="flex items-center justify-end gap-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-700/60">
+              <button data-action="open" class="px-2.5 py-1 rounded-lg bg-blue-600 hover:bg-blue-700 text-white text-[11px] font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="folder-open" class="w-3 h-3"></i>
+                <span>${t('openProject')}</span>
+              </button>
+              <button data-action="duplicate" class="px-2.5 py-1 rounded-lg border border-slate-200 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-700 text-[11px] font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="copy" class="w-3 h-3"></i>
+                <span>${t('duplicateProject')}</span>
+              </button>
+              <button data-action="delete" class="px-2.5 py-1 rounded-lg bg-rose-100 dark:bg-rose-900/40 hover:bg-rose-200 text-rose-600 dark:text-rose-400 text-[11px] font-semibold transition-colors flex items-center gap-1">
+                <i data-lucide="trash-2" class="w-3 h-3"></i>
+                <span>${t('deleteProject')}</span>
+              </button>
+            </div>
+          `;
+
+          card.querySelector('[data-action="open"]').addEventListener('click', () => {
+            if (!state.projects.some(p => p.id === proj.id)) {
+              state.projects.push(proj);
+            }
+            switchProject(proj.id);
+            modal.classList.add('hidden');
+          });
+
+          card.querySelector('[data-action="duplicate"]').addEventListener('click', async () => {
+            const dupId = `project_${Date.now()}`;
+            const dupProj = {
+              ...proj,
+              id: dupId,
+              name: `${proj.name} (Copy)`,
+              updatedAt: new Date().toISOString()
+            };
+            await dbSaveProject(dupProj);
+            state.projects.push(dupProj);
+            switchProject(dupId);
+            modal.classList.add('hidden');
+          });
+
+          card.querySelector('[data-action="delete"]').addEventListener('click', () => {
+            showModal({
+              title: t('deleteProject'),
+              message: `Are you sure you want to delete "${proj.name}"?`,
+              icon: 'trash-2',
+              onConfirm: async () => {
+                await closeProjectTab(proj.id);
+                openProjectsManagerModal();
+              }
+            });
+          });
+
+          container.appendChild(card);
+        });
       }
 
-      const btnConfirm = document.getElementById('btn-modal-confirm');
-      const newConfirm = btnConfirm.cloneNode(true);
-      btnConfirm.parentNode.replaceChild(newConfirm, btnConfirm);
+      if (window.lucide) lucide.createIcons();
+      modal.classList.remove('hidden');
+    }
 
-      newConfirm.addEventListener('click', () => {
-        dom.modalDialog.classList.add('hidden');
-        if (onConfirm) onConfirm();
+    function updateLanguageUI() {
+      document.querySelectorAll('[data-i18n]').forEach(el => {
+        const key = el.getAttribute('data-i18n');
+        el.textContent = t(key);
+      });
+      document.querySelectorAll('[data-i18n-placeholder]').forEach(el => {
+        const key = el.getAttribute('data-i18n-placeholder');
+        el.placeholder = t(key);
+      });
+      document.getElementById('lang-indicator').textContent = state.lang.toUpperCase();
+    }
+
+    // Helper to generate realistic MAC address
+    function generateMacAddress() {
+      const hexDigits = "0123456789ABCDEF";
+      let mac = "00:1A:2B";
+      for (let i = 0; i < 3; i++) {
+        mac += ":" + hexDigits[Math.floor(Math.random() * 16)] + hexDigits[Math.floor(Math.random() * 16)];
+      }
+      return mac;
+    }
+
+    function getDefaultInitialNodesAndEdges() {
+      const nodes = [
+        { id: 'node_1', type: 'cloud', label: 'ISP Cloud WAN', ip: '203.0.113.1', mac: '00:11:22:33:44:55', location: 'External WAN', description: 'Telecom ISP Uplink Connection', ipType: 'static', dhcpRole: 'disabled', status: 'online', x: 400, y: 100 },
+        { id: 'node_2', type: 'modem', label: 'Gateway Modem', ip: '192.168.1.1', mac: '00:1A:2B:10:20:30', location: 'Server Room - Rack A', description: 'Main Fiber Modem & Gateway Router', ipType: 'static', dhcpRole: 'server', dhcpStart: '192.168.1.100', dhcpEnd: '192.168.1.200', hasWireless: true, status: 'online', x: 400, y: 220 },
+        { id: 'node_3', type: 'switch', label: 'Core Switch', ip: '192.168.1.2', mac: '00:1A:2B:40:50:60', location: 'Server Room - Rack A', description: 'Core L2/L3 Switch (Managed)', ipType: 'static', dhcpRole: 'passthrough', status: 'online', x: 400, y: 340 },
+        { id: 'node_4', type: 'unmanaged_switch', label: 'Desktop Unmanaged Switch', ip: '', mac: '00:1A:2B:70:80:90', location: 'Office Area - Desk Cluster 1', description: '8-Port Plug & Play Gigabit Desktop Switch', ipType: 'none', dhcpRole: 'disabled', status: 'online', x: 200, y: 460 },
+        { id: 'node_5', type: 'server', label: 'App Server', ip: '192.168.1.10', mac: '00:1A:2B:AA:BB:CC', location: 'Server Room - Rack B', description: 'Main Enterprise Application & Database Server', ipType: 'static', dhcpRole: 'disabled', status: 'online', x: 600, y: 460 },
+        { id: 'node_6', type: 'ip_phone', label: 'Reception IP Phone', ip: '192.168.1.105', mac: '00:1A:2B:DD:EE:11', phoneNumber: 'Ext. 1001', location: 'Front Desk / Reception', description: 'VoIP Receptionist Phone Terminal', ipType: 'reserved', status: 'online', x: 100, y: 580 },
+        { id: 'node_7', type: 'host', label: 'Workstation PC', ip: '192.168.1.102', mac: '00:1A:2B:22:33:44', location: 'Office Area - Desk 4', description: 'Finance Department Client Workstation', ipType: 'dhcp', status: 'online', x: 300, y: 580 }
+      ];
+
+      const edges = [
+        { id: 'edge_1', source: 'node_1', target: 'node_2', mediaType: 'coax', speed: '1 Gbps', label: 'WAN Link', animated: true },
+        { id: 'edge_2', source: 'node_2', target: 'node_3', mediaType: 'fiber', speed: '10 Gbps', label: 'Trunk Uplink', animated: true },
+        { id: 'edge_3', source: 'node_3', target: 'node_4', mediaType: 'ethernet', speed: '1 Gbps', label: 'Ethernet', animated: true },
+        { id: 'edge_4', source: 'node_3', target: 'node_5', mediaType: 'ethernet', speed: '10 Gbps', label: '10G Server Link', animated: true },
+        { id: 'edge_5', source: 'node_4', target: 'node_6', mediaType: 'ethernet', speed: '100 Mbps', label: 'PoE Phone Link', animated: true },
+        { id: 'edge_6', source: 'node_4', target: 'node_7', mediaType: 'ethernet', speed: '1 Gbps', label: 'Ethernet', animated: true }
+      ];
+
+      return { nodes, edges };
+    }
+
+    function screenToWorld(clientX, clientY) {
+      const rect = dom.svg.getBoundingClientRect();
+      const xRel = clientX - rect.left;
+      const yRel = clientY - rect.top;
+      return {
+        x: (xRel - state.panX) / state.zoom,
+        y: (yRel - state.panY) / state.zoom
+      };
+    }
+
+    function snapPoint(x, y) {
+      if (!state.isGridSnap) return { x, y };
+      return {
+        x: Math.round(x / state.gridSize) * state.gridSize,
+        y: Math.round(y / state.gridSize) * state.gridSize
+      };
+    }
+
+    function updateViewportTransform() {
+      dom.viewportGroup.setAttribute('transform', `matrix(${state.zoom}, 0, 0, ${state.zoom}, ${state.panX}, ${state.panY})`);
+      dom.zoomIndicator.textContent = `${Math.round(state.zoom * 100)}%`;
+    }
+
+    function renderEdges() {
+      dom.edgesLayer.innerHTML = '';
+
+      state.edges.forEach(edge => {
+        const sourceNode = state.nodes.find(n => n.id === edge.source);
+        const targetNode = state.nodes.find(n => n.id === edge.target);
+
+        if (!sourceNode || !targetNode) return;
+
+        const isSelected = edge.id === state.selectedEdgeId;
+
+        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        group.setAttribute('class', 'edge-group');
+
+        const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+        line.setAttribute('x1', sourceNode.x);
+        line.setAttribute('y1', sourceNode.y);
+        line.setAttribute('x2', targetNode.x);
+        line.setAttribute('y2', targetNode.y);
+
+        let strokeColor = '#64748b'; // default slate-500
+        let strokeDash = 'none';
+
+        if (edge.mediaType === 'fiber') strokeColor = '#06b6d4'; // cyan
+        else if (edge.mediaType === 'wireless') { strokeColor = '#a855f7'; strokeDash = '6,6'; } // purple
+        else if (edge.mediaType === 'coax') strokeColor = '#f59e0b'; // amber
+
+        line.setAttribute('stroke', isSelected ? '#3b82f6' : strokeColor);
+        line.setAttribute('stroke-width', isSelected ? '3.5' : '2');
+        if (strokeDash !== 'none') line.setAttribute('stroke-dasharray', strokeDash);
+        line.setAttribute('class', `edge-line ${edge.animated ? 'animated-flow' : ''}`);
+
+        line.addEventListener('click', (e) => {
+          e.stopPropagation();
+          state.selectedEdgeId = edge.id;
+          state.selectedNodeId = null;
+          renderNodes();
+          renderEdges();
+          renderElementsList();
+          showInspector(edge, 'edge');
+        });
+
+        group.appendChild(line);
+
+        // Optional Edge Label
+        if (edge.label || edge.speed) {
+          const midX = (sourceNode.x + targetNode.x) / 2;
+          const midY = (sourceNode.y + targetNode.y) / 2;
+
+          const textBg = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          textBg.setAttribute('x', midX - 25);
+          textBg.setAttribute('y', midY - 9);
+          textBg.setAttribute('width', '50');
+          textBg.setAttribute('height', '18');
+          textBg.setAttribute('rx', '6');
+          textBg.setAttribute('fill', '#0f172a');
+          textBg.setAttribute('fill-opacity', '0.75');
+
+          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          text.setAttribute('x', midX);
+          text.setAttribute('y', midY + 3);
+          text.setAttribute('text-anchor', 'middle');
+          text.setAttribute('fill', '#ffffff');
+          text.setAttribute('font-size', '9');
+          text.setAttribute('font-weight', '600');
+          text.textContent = edge.label || edge.speed;
+
+          group.appendChild(textBg);
+          group.appendChild(text);
+        }
+
+        dom.edgesLayer.appendChild(group);
+      });
+    }
+
+    function renderNodes() {
+      dom.nodesLayer.innerHTML = '';
+
+      state.nodes.forEach(node => {
+        const isSelected = node.id === state.selectedNodeId;
+        const isConnectSource = node.id === state.connectSourceId;
+
+        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
+        g.setAttribute('class', 'node-group');
+        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
+        g.setAttribute('data-id', node.id);
+
+        // Outer glow circle for selection
+        if (isSelected || isConnectSource) {
+          const halo = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          halo.setAttribute('r', '28');
+          halo.setAttribute('fill', 'none');
+          halo.setAttribute('stroke', isConnectSource ? '#10b981' : '#3b82f6');
+          halo.setAttribute('stroke-width', '3');
+          halo.setAttribute('stroke-dasharray', isConnectSource ? '4,4' : 'none');
+          g.appendChild(halo);
+        }
+
+        // Base circle
+        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        circle.setAttribute('r', '22');
+        circle.setAttribute('fill', isSelected ? '#3b82f6' : '#1e293b');
+        circle.setAttribute('stroke', isSelected ? '#60a5fa' : '#475569');
+        circle.setAttribute('stroke-width', '2');
+        circle.setAttribute('class', 'shadow-md');
+        g.appendChild(circle);
+
+        // Icon representation
+        const iconName = DEVICE_ICONS[node.type] || 'network';
+        const foreignObj = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
+        foreignObj.setAttribute('x', '-12');
+        foreignObj.setAttribute('y', '-12');
+        foreignObj.setAttribute('width', '24');
+        foreignObj.setAttribute('height', '24');
+        foreignObj.innerHTML = `<div class="w-full h-full flex items-center justify-center text-white"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
+        g.appendChild(foreignObj);
+
+        // Device Label Text
+        const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        text.setAttribute('y', '36');
+        text.setAttribute('text-anchor', 'middle');
+        text.setAttribute('fill', 'currentColor');
+        text.setAttribute('class', 'text-[11px] font-semibold text-slate-700 dark:text-slate-200');
+        text.textContent = node.label;
+        g.appendChild(text);
+
+        // Device IP Sub-text
+        if (node.ip && node.type !== 'unmanaged_switch') {
+          const ipText = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          ipText.setAttribute('y', '48');
+          ipText.setAttribute('text-anchor', 'middle');
+          ipText.setAttribute('fill', '#94a3b8');
+          ipText.setAttribute('class', 'text-[9px] font-mono');
+          ipText.textContent = node.ip;
+          g.appendChild(ipText);
+        }
+
+        // Node Interaction Listeners
+        g.addEventListener('pointerdown', (e) => {
+          e.stopPropagation();
+
+          if (state.mode === 'connect') {
+            if (!state.connectSourceId) {
+              state.connectSourceId = node.id;
+            } else if (state.connectSourceId !== node.id) {
+              // Create edge
+              const existing = state.edges.find(edge =>
+                (edge.source === state.connectSourceId && edge.target === node.id) ||
+                (edge.source === node.id && edge.target === state.connectSourceId)
+              );
+
+              if (!existing) {
+                const newEdge = {
+                  id: `edge_${Date.now()}`,
+                  source: state.connectSourceId,
+                  target: node.id,
+                  mediaType: 'ethernet',
+                  speed: '1 Gbps',
+                  label: '',
+                  animated: true
+                };
+                state.edges.push(newEdge);
+                triggerAutoSave();
+              }
+              state.connectSourceId = null;
+            }
+            renderNodes();
+            renderEdges();
+            renderElementsList();
+            return;
+          }
+
+          // Select mode
+          state.selectedNodeId = node.id;
+          state.selectedEdgeId = null;
+          state.dragNode = node;
+
+          const worldPos = screenToWorld(e.clientX, e.clientY);
+          state.dragOffset.x = worldPos.x - node.x;
+          state.dragOffset.y = worldPos.y - node.y;
+
+          // Capture pointer on persistent DOM SVG element to prevent InvalidStateError on detached targets
+          try {
+            dom.svg.setPointerCapture(e.pointerId);
+          } catch (err) {}
+
+          renderNodes();
+          renderEdges();
+          renderElementsList();
+          showInspector(node, 'node');
+        });
+
+        dom.nodesLayer.appendChild(g);
       });
 
-      dom.modalDialog.classList.remove('hidden');
+      if (window.lucide) lucide.createIcons();
     }
 
-    // --- Matrix Viewport Updates ---
-    function updateViewportTransform() {
-      if (!dom.viewportGroup) return;
-      const { scale, tx, ty } = state.matrix;
-      dom.viewportGroup.setAttribute('transform', `matrix(${scale}, 0, 0, ${scale}, ${tx}, ${ty})`);
-      if (dom.zoomScaleDisplay) {
-        dom.zoomScaleDisplay.textContent = `${Math.round(scale * 100)}%`;
-      }
+    function setupPointerEvents() {
+      dom.svg.addEventListener('pointerdown', (e) => {
+        if (e.target === dom.svg || e.target.id === 'viewport-group') {
+          state.selectedNodeId = null;
+          state.selectedEdgeId = null;
+          state.connectSourceId = null;
+          state.isPanning = true;
+          state.panStart = { x: e.clientX - state.panX, y: e.clientY - state.panY };
+          hideInspector();
+          renderNodes();
+          renderEdges();
+          renderElementsList();
+        }
+      });
+
+      dom.svg.addEventListener('pointermove', (e) => {
+        if (state.dragNode && state.mode !== 'view') {
+          const worldPos = screenToWorld(e.clientX, e.clientY);
+          const snapped = snapPoint(worldPos.x - state.dragOffset.x, worldPos.y - state.dragOffset.y);
+
+          state.dragNode.x = snapped.x;
+          state.dragNode.y = snapped.y;
+
+          renderNodes();
+          renderEdges();
+        } else if (state.isPanning) {
+          state.panX = e.clientX - state.panStart.x;
+          state.panY = e.clientY - state.panStart.y;
+          updateViewportTransform();
+        }
+      });
+
+      dom.svg.addEventListener('pointerup', (e) => {
+        if (state.dragNode) {
+          state.dragNode = null;
+          triggerAutoSave();
+        }
+        if (state.isPanning) {
+          state.isPanning = false;
+        }
+      });
+
+      // Zoom via Mouse Wheel
+      dom.svg.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
+        const newZoom = Math.min(Math.max(0.3, state.zoom * zoomFactor), 3.0);
+
+        const rect = dom.svg.getBoundingClientRect();
+        const mouseX = e.clientX - rect.left;
+        const mouseY = e.clientY - rect.top;
+
+        state.panX = mouseX - (mouseX - state.panX) * (newZoom / state.zoom);
+        state.panY = mouseY - (mouseY - state.panY) * (newZoom / state.zoom);
+        state.zoom = newZoom;
+
+        updateViewportTransform();
+      }, { passive: false });
     }
 
-    function triggerAutoSave() {
-      if (!state.activeProjectId) return;
-      const proj = state.projects.find(p => p.id === state.activeProjectId);
-      if (proj) {
-        proj.name = state.currentProjectName;
-        proj.version = state.currentProjectVersion;
-        proj.nodes = state.nodes;
-        proj.edges = state.edges;
-        proj.matrix = state.matrix;
-        proj.nodeCounter = state.nodeCounter;
-        proj.edgeCounter = state.edgeCounter;
-        dbSaveProject(proj);
-      }
+    function addDeviceToCanvas(type) {
+      if (state.mode === 'view') return;
+
+      const rect = dom.svg.getBoundingClientRect();
+      const centerScreenX = rect.width / 2;
+      const centerScreenY = rect.height / 2;
+      const worldCenter = screenToWorld(centerScreenX, centerScreenY);
+
+      const jitterX = (Math.random() - 0.5) * 40;
+      const jitterY = (Math.random() - 0.5) * 40;
+      const snapped = snapPoint(worldCenter.x + jitterX, worldCenter.y + jitterY);
+
+      const isUnmanaged = type === 'unmanaged_switch';
+      const isPhone = type === 'ip_phone';
+
+      const newNode = {
+        id: `node_${Date.now()}_${state.nodeCounter++}`,
+        type: type,
+        label: `${type.replace('_', ' ').charAt(0).toUpperCase() + type.replace('_', ' ').slice(1)} ${state.nodes.length + 1}`,
+        ip: isUnmanaged ? '' : `192.168.1.${100 + state.nodes.length}`,
+        mac: generateMacAddress(),
+        location: '',
+        description: '',
+        phoneNumber: isPhone ? `Ext. ${1000 + state.nodes.length}` : '',
+        ipType: isUnmanaged ? 'none' : 'dhcp',
+        dhcpRole: (type === 'router' || type === 'modem') ? 'server' : 'disabled',
+        status: 'online',
+        x: snapped.x,
+        y: snapped.y
+      };
+
+      state.nodes.push(newNode);
+      state.selectedNodeId = newNode.id;
+      state.selectedEdgeId = null;
+
+      renderNodes();
+      renderEdges();
+      renderElementsList();
+      showInspector(newNode, 'node');
+      triggerAutoSave();
     }
 
-    // --- Focus Helpers for List / Canvas Vice-Versa Synchronization ---
+    function deleteNode(nodeId) {
+      state.nodes = state.nodes.filter(n => n.id !== nodeId);
+      state.edges = state.edges.filter(e => e.source !== nodeId && e.target !== nodeId);
+      state.selectedNodeId = null;
+      hideInspector();
+      renderNodes();
+      renderEdges();
+      renderElementsList();
+      triggerAutoSave();
+    }
+
+    function deleteEdge(edgeId) {
+      state.edges = state.edges.filter(e => e.id !== edgeId);
+      state.selectedEdgeId = null;
+      hideInspector();
+      renderNodes();
+      renderEdges();
+      renderElementsList();
+      triggerAutoSave();
+    }
+
     function focusNode(nodeId) {
       const node = state.nodes.find(n => n.id === nodeId);
       if (!node) return;
 
-      const rect = dom.svg.getBoundingClientRect();
-      state.selectedNodeId = nodeId;
+      state.selectedNodeId = node.id;
       state.selectedEdgeId = null;
 
-      state.matrix.tx = (rect.width / 2) - (node.x * state.matrix.scale);
-      state.matrix.ty = (rect.height / 2) - (node.y * state.matrix.scale);
+      const rect = dom.svg.getBoundingClientRect();
+      state.panX = rect.width / 2 - node.x * state.zoom;
+      state.panY = rect.height / 2 - node.y * state.zoom;
 
       updateViewportTransform();
       renderNodes();
@@ -763,796 +1195,39 @@
       const edge = state.edges.find(e => e.id === edgeId);
       if (!edge) return;
 
-      const sourceNode = state.nodes.find(n => n.id === edge.source);
-      const targetNode = state.nodes.find(n => n.id === edge.target);
-      if (!sourceNode || !targetNode) return;
+      const src = state.nodes.find(n => n.id === edge.source);
+      const tgt = state.nodes.find(n => n.id === edge.target);
 
-      const midX = (sourceNode.x + targetNode.x) / 2;
-      const midY = (sourceNode.y + targetNode.y) / 2;
+      if (src && tgt) {
+        const midX = (src.x + tgt.x) / 2;
+        const midY = (src.y + tgt.y) / 2;
+        const rect = dom.svg.getBoundingClientRect();
 
-      const rect = dom.svg.getBoundingClientRect();
-      state.selectedEdgeId = edgeId;
+        state.panX = rect.width / 2 - midX * state.zoom;
+        state.panY = rect.height / 2 - midY * state.zoom;
+        updateViewportTransform();
+      }
+
+      state.selectedEdgeId = edge.id;
       state.selectedNodeId = null;
 
-      state.matrix.tx = (rect.width / 2) - (midX * state.matrix.scale);
-      state.matrix.ty = (rect.height / 2) - (midY * state.matrix.scale);
-
-      updateViewportTransform();
       renderNodes();
       renderEdges();
       renderElementsList();
       showInspector(edge, 'edge');
     }
 
-    // --- Coordinate & Geometry Helpers ---
-    function screenToWorld(clientX, clientY) {
-      const rect = dom.svg.getBoundingClientRect();
-      const x = (clientX - rect.left - state.matrix.tx) / state.matrix.scale;
-      const y = (clientY - rect.top - state.matrix.ty) / state.matrix.scale;
-      return { x, y };
-    }
-
-    function snapPoint(x, y) {
-      if (!state.snapToGrid) return { x, y };
-      const sz = state.gridSize || 20;
-      return {
-        x: Math.round(x / sz) * sz,
-        y: Math.round(y / sz) * sz
-      };
-    }
-
     function hideInspector() {
       state.selectedNodeId = null;
       state.selectedEdgeId = null;
-      dom.inspectorPanel.classList.add('translate-x-full', 'hidden');
+      if (dom.inspectorPanel) {
+        dom.inspectorPanel.classList.add('hidden', 'translate-x-full');
+      }
       renderNodes();
       renderEdges();
       renderElementsList();
     }
 
-    function deleteNode(nodeId) {
-      state.nodes = state.nodes.filter(n => n.id !== nodeId);
-      state.edges = state.edges.filter(e => e.source !== nodeId && e.target !== nodeId);
-      if (state.selectedNodeId === nodeId) state.selectedNodeId = null;
-      if (state.connectingSourceId === nodeId) state.connectingSourceId = null;
-      renderNodes();
-      renderEdges();
-      renderElementsList();
-      hideInspector();
-      triggerAutoSave();
-    }
-
-    function deleteEdge(edgeId) {
-      state.edges = state.edges.filter(e => e.id !== edgeId);
-      if (state.selectedEdgeId === edgeId) state.selectedEdgeId = null;
-      renderNodes();
-      renderEdges();
-      renderElementsList();
-      hideInspector();
-      triggerAutoSave();
-    }
-
-    // --- SVG Canvas Renderer Engines ---
-    function renderNodes() {
-      if (!dom.nodesLayer) return;
-      dom.nodesLayer.innerHTML = '';
-
-      if (dom.nodeCountDisplay) {
-        dom.nodeCountDisplay.textContent = `${state.nodes.length} ${state.nodes.length === 1 ? 'device' : 'devices'}`;
-      }
-
-      state.nodes.forEach(node => {
-        const isSelected = node.id === state.selectedNodeId;
-        const isConnectingSource = node.id === state.connectingSourceId;
-
-        const g = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        g.setAttribute('transform', `translate(${node.x}, ${node.y})`);
-        g.setAttribute('class', 'node-group cursor-pointer');
-        g.setAttribute('data-node-id', node.id);
-
-        if (isSelected || isConnectingSource) {
-          const ring = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-          ring.setAttribute('r', '28');
-          ring.setAttribute('fill', 'none');
-          ring.setAttribute('stroke', isConnectingSource ? '#10b981' : '#3b82f6');
-          ring.setAttribute('stroke-width', '3');
-          ring.setAttribute('stroke-dasharray', isConnectingSource ? '4 4' : 'none');
-          ring.setAttribute('class', 'animate-pulse');
-          g.appendChild(ring);
-        }
-
-        const circle = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        circle.setAttribute('r', '22');
-        circle.setAttribute('fill', '#ffffff');
-        circle.setAttribute('class', 'dark:fill-slate-800 stroke-slate-300 dark:stroke-slate-700 shadow-md');
-        circle.setAttribute('stroke-width', '2');
-        circle.setAttribute('filter', 'drop-shadow(0 2px 4px rgba(0,0,0,0.1))');
-        g.appendChild(circle);
-
-        const iconName = DEVICE_ICONS[node.type] || 'network';
-        const foreignObj = document.createElementNS('http://www.w3.org/2000/svg', 'foreignObject');
-        foreignObj.setAttribute('x', '-12');
-        foreignObj.setAttribute('y', '-12');
-        foreignObj.setAttribute('width', '24');
-        foreignObj.setAttribute('height', '24');
-        foreignObj.style.pointerEvents = 'none';
-        foreignObj.innerHTML = `<div class="w-full h-full flex items-center justify-center text-slate-700 dark:text-slate-200"><i data-lucide="${iconName}" class="w-5 h-5"></i></div>`;
-        g.appendChild(foreignObj);
-
-        const statusDot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-        statusDot.setAttribute('cx', '14');
-        statusDot.setAttribute('cy', '-14');
-        statusDot.setAttribute('r', '5');
-        const statusColor = node.status === 'online' ? '#10b981' : node.status === 'warning' ? '#f59e0b' : '#ef4444';
-        statusDot.setAttribute('fill', statusColor);
-        statusDot.setAttribute('stroke', '#ffffff');
-        statusDot.setAttribute('stroke-width', '1.5');
-        g.appendChild(statusDot);
-
-        const textLabel = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-        textLabel.setAttribute('y', '36');
-        textLabel.setAttribute('text-anchor', 'middle');
-        textLabel.setAttribute('class', 'text-[11px] font-semibold fill-slate-800 dark:fill-slate-100 select-none');
-        textLabel.textContent = node.label;
-        g.appendChild(textLabel);
-
-        if (node.ip) {
-          const textIp = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          textIp.setAttribute('y', '48');
-          textIp.setAttribute('text-anchor', 'middle');
-          textIp.setAttribute('class', 'text-[9px] font-mono fill-slate-400 dark:fill-slate-500 select-none');
-          textIp.textContent = node.ip;
-          g.appendChild(textIp);
-        }
-
-        g.addEventListener('pointerdown', (e) => onNodePointerDown(e, node));
-        dom.nodesLayer.appendChild(g);
-      });
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    function renderEdges() {
-      if (!dom.edgesLayer) return;
-      dom.edgesLayer.innerHTML = '';
-
-      state.edges.forEach(edge => {
-        const srcNode = state.nodes.find(n => n.id === edge.source);
-        const tgtNode = state.nodes.find(n => n.id === edge.target);
-        if (!srcNode || !tgtNode) return;
-
-        const isSelected = edge.id === state.selectedEdgeId;
-        const group = document.createElementNS('http://www.w3.org/2000/svg', 'g');
-        group.setAttribute('class', 'edge-group cursor-pointer');
-
-        const path = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        const d = `M ${srcNode.x} ${srcNode.y} L ${tgtNode.x} ${tgtNode.y}`;
-        path.setAttribute('d', d);
-
-        let strokeColor = '#94a3b8';
-        let strokeWidth = isSelected ? '3.5' : '2.5';
-        let dashArray = 'none';
-
-        if (edge.mediaType === 'wireless') {
-          strokeColor = '#a855f7';
-          dashArray = '4 4';
-        } else if (edge.mediaType === 'fiber') {
-          strokeColor = '#06b6d4';
-          strokeWidth = isSelected ? '4' : '3';
-        } else if (edge.mediaType === 'coax') {
-          strokeColor = '#f97316';
-        }
-
-        if (isSelected) {
-          strokeColor = '#3b82f6';
-        }
-
-        path.setAttribute('stroke', strokeColor);
-        path.setAttribute('stroke-width', strokeWidth);
-        if (dashArray !== 'none') path.setAttribute('stroke-dasharray', dashArray);
-        path.setAttribute('fill', 'none');
-        path.setAttribute('marker-end', 'url(#arrowhead)');
-
-        if (edge.animated !== false && edge.mediaType !== 'wireless') {
-          const animPath = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          animPath.setAttribute('d', d);
-          animPath.setAttribute('stroke', '#ffffff');
-          animPath.setAttribute('stroke-width', '1.5');
-          animPath.setAttribute('fill', 'none');
-          animPath.setAttribute('class', 'packet-flow opacity-60');
-          group.appendChild(animPath);
-        }
-
-        const hitArea = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-        hitArea.setAttribute('d', d);
-        hitArea.setAttribute('stroke', 'transparent');
-        hitArea.setAttribute('stroke-width', '16');
-        hitArea.setAttribute('fill', 'none');
-
-        group.appendChild(path);
-        group.appendChild(hitArea);
-
-        if (edge.speed || edge.label) {
-          const midX = (srcNode.x + tgtNode.x) / 2;
-          const midY = (srcNode.y + tgtNode.y) / 2;
-
-          const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-          text.setAttribute('x', midX);
-          text.setAttribute('y', midY - 6);
-          text.setAttribute('text-anchor', 'middle');
-          text.setAttribute('class', 'text-[9px] font-mono fill-slate-500 dark:fill-slate-400 select-none');
-          text.textContent = edge.label || edge.speed || '';
-          group.appendChild(text);
-        }
-
-        group.addEventListener('pointerdown', (e) => {
-          e.stopPropagation();
-          state.selectedEdgeId = edge.id;
-          state.selectedNodeId = null;
-          renderNodes();
-          renderEdges();
-          renderElementsList();
-          showInspector(edge, 'edge');
-        });
-
-        dom.edgesLayer.appendChild(group);
-      });
-    }
-
-    function onNodePointerDown(e, node) {
-      e.stopPropagation();
-
-      if (state.mode === 'connect') {
-        if (!state.connectingSourceId) {
-          state.connectingSourceId = node.id;
-          renderNodes();
-        } else if (state.connectingSourceId !== node.id) {
-          const sourceId = state.connectingSourceId;
-          const targetId = node.id;
-
-          const existing = state.edges.find(edge =>
-            (edge.source === sourceId && edge.target === targetId) ||
-            (edge.source === targetId && edge.target === sourceId)
-          );
-
-          if (!existing) {
-            const newEdge = {
-              id: `edge_${Date.now()}_${state.edgeCounter++}`,
-              source: sourceId,
-              target: targetId,
-              mediaType: 'ethernet',
-              speed: '1 Gbps',
-              label: '1 Gbps',
-              animated: true
-            };
-            state.edges.push(newEdge);
-            state.selectedEdgeId = newEdge.id;
-            state.selectedNodeId = null;
-            showInspector(newEdge, 'edge');
-          }
-
-          state.connectingSourceId = null;
-          dom.draftEdge.classList.add('hidden');
-          renderNodes();
-          renderEdges();
-          renderElementsList();
-          triggerAutoSave();
-        } else {
-          state.connectingSourceId = null;
-          dom.draftEdge.classList.add('hidden');
-          renderNodes();
-        }
-        return;
-      }
-
-      state.selectedNodeId = node.id;
-      state.selectedEdgeId = null;
-      renderNodes();
-      renderEdges();
-      renderElementsList();
-      showInspector(node, 'node');
-
-      if (state.mode === 'select') {
-        state.draggedNode = node;
-        const pt = screenToWorld(e.clientX, e.clientY);
-        state.dragOffset = {
-          x: pt.x - node.x,
-          y: pt.y - node.y
-        };
-        try {
-          if (dom.svg && typeof dom.svg.setPointerCapture === 'function') {
-            dom.svg.setPointerCapture(e.pointerId);
-          }
-        } catch (err) {
-          // Fallback if pointer capture is unavailable or pointer is no longer active
-        }
-      }
-    }
-
-    function setupPointerEvents() {
-      if (!dom.svg) return;
-
-      dom.svg.addEventListener('pointerdown', (e) => {
-        state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-
-        if (e.target === dom.svg || e.target.id === 'grid-background' || e.target.id === 'viewport-group') {
-          if (state.mode === 'connect') {
-            state.connectingSourceId = null;
-            dom.draftEdge.classList.add('hidden');
-            renderNodes();
-            return;
-          }
-
-          state.isPanning = true;
-          state.panStart = {
-            x: e.clientX - state.matrix.tx,
-            y: e.clientY - state.matrix.ty
-          };
-
-          if (!state.draggedNode) {
-            state.selectedNodeId = null;
-            state.selectedEdgeId = null;
-            renderNodes();
-            renderEdges();
-            renderElementsList();
-            if (state.mode !== 'view') hideInspector();
-          }
-        }
-      });
-
-      dom.svg.addEventListener('pointermove', (e) => {
-        if (state.activePointers.has(e.pointerId)) {
-          state.activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
-        }
-
-        if (state.activePointers.size === 2) {
-          const pointers = Array.from(state.activePointers.values());
-          const dist = Math.hypot(pointers[0].x - pointers[1].x, pointers[0].y - pointers[1].y);
-          if (state.initialPinchDistance === null) {
-            state.initialPinchDistance = dist;
-            state.initialPinchScale = state.matrix.scale;
-          } else {
-            const factor = dist / state.initialPinchDistance;
-            const targetScale = Math.min(Math.max(state.initialPinchScale * factor, state.minScale), state.maxScale);
-            const midX = (pointers[0].x + pointers[1].x) / 2;
-            const midY = (pointers[0].y + pointers[1].y) / 2;
-            zoomAtScreenPoint(targetScale / state.matrix.scale, midX, midY);
-          }
-          return;
-        }
-
-        const worldPt = screenToWorld(e.clientX, e.clientY);
-
-        if (dom.posDisplay) {
-          dom.posDisplay.textContent = `${Math.round(worldPt.x)}, ${Math.round(worldPt.y)}`;
-        }
-
-        if (state.mode === 'connect' && state.connectingSourceId) {
-          const srcNode = state.nodes.find(n => n.id === state.connectingSourceId);
-          if (srcNode) {
-            dom.draftEdge.setAttribute('d', `M ${srcNode.x} ${srcNode.y} L ${worldPt.x} ${worldPt.y}`);
-            dom.draftEdge.classList.remove('hidden');
-          }
-        }
-
-        if (state.draggedNode && state.mode === 'select') {
-          const rawX = worldPt.x - state.dragOffset.x;
-          const rawY = worldPt.y - state.dragOffset.y;
-          const snapped = snapPoint(rawX, rawY);
-
-          state.draggedNode.x = snapped.x;
-          state.draggedNode.y = snapped.y;
-
-          renderNodes();
-          renderEdges();
-        }
-
-        if (state.isPanning && !state.draggedNode) {
-          state.matrix.tx = e.clientX - state.panStart.x;
-          state.matrix.ty = e.clientY - state.panStart.y;
-          updateViewportTransform();
-        }
-      });
-
-      const onPointerUp = (e) => {
-        state.activePointers.delete(e.pointerId);
-        if (state.activePointers.size < 2) {
-          state.initialPinchDistance = null;
-        }
-
-        if (state.draggedNode) {
-          state.draggedNode = null;
-          triggerAutoSave();
-        }
-
-        if (state.isPanning) {
-          state.isPanning = false;
-          triggerAutoSave();
-        }
-      };
-
-      dom.svg.addEventListener('pointerup', onPointerUp);
-      dom.svg.addEventListener('pointercancel', onPointerUp);
-
-      dom.svg.addEventListener('wheel', (e) => {
-        e.preventDefault();
-        const zoomFactor = e.deltaY < 0 ? 1.1 : 0.9;
-        zoomAtScreenPoint(zoomFactor, e.clientX, e.clientY);
-      }, { passive: false });
-    }
-
-    // --- Viewport Zoom & Fit Helpers ---
-    function zoomAtScreenPoint(factor, screenX, screenY) {
-      const rect = dom.svg.getBoundingClientRect();
-      const mouseX = screenX - rect.left;
-      const mouseY = screenY - rect.top;
-
-      const currentScale = state.matrix.scale;
-      let newScale = currentScale * factor;
-      newScale = Math.min(Math.max(newScale, state.minScale), state.maxScale);
-
-      const scaleRatio = newScale / currentScale;
-
-      state.matrix.tx = mouseX - (mouseX - state.matrix.tx) * scaleRatio;
-      state.matrix.ty = mouseY - (mouseY - state.matrix.ty) * scaleRatio;
-      state.matrix.scale = newScale;
-
-      updateViewportTransform();
-    }
-
-    function resetZoomAndCenter() {
-      state.matrix.scale = 1.0;
-      state.matrix.tx = 0;
-      state.matrix.ty = 0;
-      updateViewportTransform();
-    }
-
-    function zoomToFit() {
-      if (state.nodes.length === 0) {
-        resetZoomAndCenter();
-        return;
-      }
-
-      const rect = dom.svg.getBoundingClientRect();
-      let minX = Infinity, minY = Infinity, maxX = -Infinity, maxY = -Infinity;
-
-      state.nodes.forEach(n => {
-        if (n.x < minX) minX = n.x;
-        if (n.y < minY) minY = n.y;
-        if (n.x > maxX) maxX = n.x;
-        if (n.y > maxY) maxY = n.y;
-      });
-
-      const padding = 80;
-      const width = (maxX - minX) || 200;
-      const height = (maxY - minY) || 200;
-
-      const scaleX = (rect.width - padding * 2) / width;
-      const scaleY = (rect.height - padding * 2) / height;
-      let scale = Math.min(scaleX, scaleY, 1.5);
-      scale = Math.min(Math.max(scale, state.minScale), state.maxScale);
-
-      const midX = (minX + maxX) / 2;
-      const midY = (minY + maxY) / 2;
-
-      state.matrix.scale = scale;
-      state.matrix.tx = (rect.width / 2) - (midX * scale);
-      state.matrix.ty = (rect.height / 2) - (midY * scale);
-
-      updateViewportTransform();
-    }
-
-    // --- Tabbed Projects Management ---
-    function renderProjectTabs() {
-      const container = document.getElementById('project-tabs-container');
-      if (!container) return;
-      container.innerHTML = '';
-
-      state.projects.forEach(proj => {
-        const isActive = proj.id === state.activeProjectId;
-        const tab = document.createElement('div');
-        tab.className = `flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-semibold shrink-0 transition-all cursor-pointer ${
-          isActive 
-            ? 'bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm border border-slate-200 dark:border-slate-700' 
-            : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200'
-        }`;
-
-        tab.innerHTML = `
-          <i data-lucide="network" class="w-3.5 h-3.5 shrink-0"></i>
-          <span class="truncate max-w-[100px]">${proj.name || 'Untitled'}</span>
-          <button class="btn-close-tab p-0.5 hover:bg-slate-200 dark:hover:bg-slate-700 rounded text-slate-400 hover:text-slate-700 dark:hover:text-slate-200 transition-colors ml-0.5" title="Close Project">
-            <i data-lucide="x" class="w-3 h-3"></i>
-          </button>
-        `;
-
-        tab.addEventListener('click', (e) => {
-          if (!e.target.closest('.btn-close-tab')) {
-            switchProject(proj.id);
-          }
-        });
-
-        const closeBtn = tab.querySelector('.btn-close-tab');
-        closeBtn.addEventListener('click', (e) => {
-          e.stopPropagation();
-          closeProjectTab(proj.id);
-        });
-
-        container.appendChild(tab);
-      });
-
-      if (window.lucide) lucide.createIcons();
-    }
-
-    async function closeProjectTab(projectId) {
-      if (state.projects.length <= 1) {
-        showModal({
-          title: t('projectsManager'),
-          message: state.lang === 'es' 
-            ? '¿Deseas cerrar este proyecto? Se creará un mapa en blanco.' 
-            : 'Close this project? A new blank map will be created.',
-          icon: 'info',
-          iconColor: 'blue',
-          showCancel: true,
-          onConfirm: async () => {
-            await dbDeleteProject(projectId);
-            state.projects = [];
-            await createNewProject('Blank Map', [], []);
-          }
-        });
-        return;
-      }
-
-      const projIndex = state.projects.findIndex(p => p.id === projectId);
-      if (projIndex === -1) return;
-
-      await dbDeleteProject(projectId);
-      state.projects.splice(projIndex, 1);
-
-      if (state.activeProjectId === projectId) {
-        const nextActiveIndex = Math.max(0, projIndex - 1);
-        await switchProject(state.projects[nextActiveIndex].id);
-      } else {
-        renderProjectTabs();
-      }
-    }
-
-    async function switchProject(projectId) {
-      const proj = state.projects.find(p => p.id === projectId);
-      if (!proj) return;
-
-      state.activeProjectId = proj.id;
-      state.currentProjectName = proj.name || 'Network Map';
-      state.currentProjectVersion = proj.version || '1.0';
-      state.nodes = proj.nodes || [];
-      state.edges = proj.edges || [];
-      state.matrix = proj.matrix || { scale: 1.0, tx: 0, ty: 0 };
-      state.nodeCounter = proj.nodeCounter || (state.nodes.length + 1);
-      state.edgeCounter = proj.edgeCounter || (state.edges.length + 1);
-
-      document.getElementById('inp-project-name').value = state.currentProjectName;
-      document.getElementById('inp-project-version').value = state.currentProjectVersion;
-
-      localStorage.setItem('topocraft_active_proj_id', projectId);
-
-      updateViewportTransform();
-      renderNodes();
-      renderEdges();
-      renderElementsList();
-      renderProjectTabs();
-      hideInspector();
-    }
-
-    async function createNewProject(name = null, nodes = [], edges = [], activate = true) {
-      const projId = `proj_${Date.now()}`;
-      const newProj = {
-        id: projId,
-        name: name || `Network Map ${state.projects.length + 1}`,
-        version: '1.0',
-        updatedAt: Date.now(),
-        nodes: nodes,
-        edges: edges,
-        matrix: { scale: 1.0, tx: 0, ty: 0 },
-        nodeCounter: nodes.length + 1,
-        edgeCounter: edges.length + 1
-      };
-
-      await dbSaveProject(newProj);
-      state.projects.push(newProj);
-
-      if (activate) {
-        await switchProject(projId);
-      }
-    }
-
-    function getDefaultInitialNodesAndEdges() {
-      const nodes = [
-        { id: 'node_1', type: 'cloud', label: 'ISP Cloud WAN', ip: '203.0.113.1', ipType: 'static', dhcpRole: 'disabled', status: 'online', x: 400, y: 100 },
-        { id: 'node_2', type: 'modem', label: 'Gateway Modem', ip: '192.168.1.1', ipType: 'static', dhcpRole: 'server', dhcpStart: '192.168.1.100', dhcpEnd: '192.168.1.200', hasWireless: true, status: 'online', x: 400, y: 220 },
-        { id: 'node_3', type: 'switch', label: 'Core Switch', ip: '192.168.1.2', ipType: 'static', dhcpRole: 'passthrough', status: 'online', x: 400, y: 340 },
-        { id: 'node_4', type: 'ap', label: 'Office Wireless AP', ip: '192.168.1.3', ipType: 'static', dhcpRole: 'passthrough', hasWireless: true, ssid: 'Corp_WiFi_5G', status: 'online', x: 200, y: 460 },
-        { id: 'node_5', type: 'server', label: 'App Server', ip: '192.168.1.10', ipType: 'static', dhcpRole: 'disabled', status: 'online', x: 600, y: 460 },
-        { id: 'node_6', type: 'mobile', label: 'Staff Smartphone', ip: '192.168.1.101', ipType: 'dhcp', connectedSsid: 'Corp_WiFi_5G', preferredBand: '5GHz', status: 'online', x: 100, y: 580 },
-        { id: 'node_7', type: 'host', label: 'Workstation PC', ip: '192.168.1.102', ipType: 'dhcp', status: 'online', x: 400, y: 460 }
-      ];
-
-      const edges = [
-        { id: 'edge_1', source: 'node_1', target: 'node_2', mediaType: 'coax', speed: '1 Gbps', label: 'WAN Link', animated: true },
-        { id: 'edge_2', source: 'node_2', target: 'node_3', mediaType: 'fiber', speed: '10 Gbps', label: 'Trunk', animated: true },
-        { id: 'edge_3', source: 'node_3', target: 'node_4', mediaType: 'ethernet', speed: '1 Gbps', label: 'PoE Ethernet', animated: true },
-        { id: 'edge_4', source: 'node_3', target: 'node_5', mediaType: 'ethernet', speed: '10 Gbps', label: '10G Fiber', animated: true },
-        { id: 'edge_5', source: 'node_3', target: 'node_7', mediaType: 'ethernet', speed: '1 Gbps', label: 'Ethernet', animated: true },
-        { id: 'edge_6', source: 'node_4', target: 'node_6', mediaType: 'wireless', speed: 'Wi-Fi 6', label: 'Wi-Fi 5GHz', animated: false }
-      ];
-
-      return { nodes, edges };
-    }
-
-    // --- Import & Export Routines ---
-    async function importTopologyJson(file) {
-      try {
-        const text = await file.text();
-        const data = JSON.parse(text);
-
-        if (!data || (!data.nodes && !data.edges)) {
-          showModal({
-            title: t('importErrorTitle'),
-            message: t('importErrorMsg'),
-            icon: 'alert-triangle',
-            iconColor: 'rose'
-          });
-          return;
-        }
-
-        const projName = data.name || file.name.replace('.json', '');
-        const projVersion = data.version || '1.0';
-
-        await createNewProject(projName, data.nodes || [], data.edges || []);
-
-        showModal({
-          title: t('importSuccessTitle'),
-          message: t('importSuccessMsg', { name: projName, ver: projVersion }),
-          icon: 'check-circle-2',
-          iconColor: 'emerald'
-        });
-      } catch (err) {
-        console.error('Import failed:', err);
-        showModal({
-          title: t('importErrorTitle'),
-          message: err.message || t('importErrorMsg'),
-          icon: 'x-circle',
-          iconColor: 'rose'
-        });
-      }
-    }
-
-    function exportTopologyJson() {
-      const exportData = {
-        name: state.currentProjectName,
-        version: state.currentProjectVersion,
-        exportedAt: new Date().toISOString(),
-        nodes: state.nodes,
-        edges: state.edges
-      };
-
-      const jsonStr = JSON.stringify(exportData, null, 2);
-      const blob = new Blob([jsonStr], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `${state.currentProjectName.toLowerCase().replace(/\s+/g, '_')}_v${state.currentProjectVersion}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-    }
-
-    function exportTopologyPng() {
-      const svgEl = dom.svg;
-      const svgData = new XMLSerializer().serializeToString(svgEl);
-      const svgBlob = new Blob([svgData], { type: 'image/svg+xml;charset=utf-8' });
-      const url = URL.createObjectURL(svgBlob);
-
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const rect = svgEl.getBoundingClientRect();
-        canvas.width = rect.width * 2;
-        canvas.height = rect.height * 2;
-        const ctx = canvas.getContext('2d');
-
-        ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#020617' : '#f1f5f9';
-        ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-        ctx.scale(2, 2);
-        ctx.drawImage(img, 0, 0);
-
-        const pngUrl = canvas.toDataURL('image/png');
-        const a = document.createElement('a');
-        a.href = pngUrl;
-        a.download = `${state.currentProjectName.toLowerCase().replace(/\s+/g, '_')}_v${state.currentProjectVersion}.png`;
-        a.click();
-        URL.revokeObjectURL(url);
-      };
-      img.src = url;
-    }
-
-    function exportTopologyPdf() {
-      const printWindow = window.open('', '_blank');
-      if (!printWindow) {
-        showModal({
-          title: t('popupBlockedTitle'),
-          message: t('popupBlockedMsg'),
-          icon: 'alert-circle',
-          iconColor: 'amber'
-        });
-        return;
-      }
-
-      const svgClone = dom.svg.cloneNode(true);
-
-      const html = `
-        <!DOCTYPE html>
-        <html>
-        <head>
-          <title>${state.currentProjectName} v${state.currentProjectVersion} - Network Report</title>
-          <script src="https://cdn.tailwindcss.com"><\/script>
-          <style>
-            body { font-family: system-ui, sans-serif; padding: 20px; }
-            @media print {
-              body { padding: 0; }
-              .no-print { display: none; }
-            }
-          </style>
-        </head>
-        <body class="bg-white text-slate-800">
-          <div class="no-print mb-4 flex justify-between items-center">
-            <h1 class="text-xl font-bold">Network Topology Report</h1>
-            <button onclick="window.print()" class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow">Print / Save as PDF</button>
-          </div>
-
-          <div class="border-b pb-4 mb-6">
-            <h2 class="text-2xl font-bold">${state.currentProjectName}</h2>
-            <p class="text-sm text-slate-500">Version ${state.currentProjectVersion} | Generated ${new Date().toLocaleString()}</p>
-          </div>
-
-          <div class="border rounded-xl p-4 mb-8 bg-slate-50">
-            <h3 class="font-bold text-sm text-slate-700 mb-2">Topology Map Diagram</h3>
-            <div class="w-full h-96 overflow-hidden">${svgClone.outerHTML}</div>
-          </div>
-
-          <div>
-            <h3 class="font-bold text-lg mb-3">Device Inventory (${state.nodes.length})</h3>
-            <table class="w-full text-xs text-left border-collapse border border-slate-200">
-              <thead>
-                <tr class="bg-slate-100">
-                  <th class="p-2 border">Label</th>
-                  <th class="p-2 border">Category</th>
-                  <th class="p-2 border">IP Address</th>
-                  <th class="p-2 border">DHCP Role</th>
-                  <th class="p-2 border">Status</th>
-                </tr>
-              </thead>
-              <tbody>
-                ${state.nodes.map(n => `
-                  <tr>
-                    <td class="p-2 border font-semibold">${n.label}</td>
-                    <td class="p-2 border capitalize">${n.type}</td>
-                    <td class="p-2 border font-mono">${n.ip || 'Unassigned'}</td>
-                    <td class="p-2 border capitalize">${n.dhcpRole || 'Disabled'}</td>
-                    <td class="p-2 border capitalize">${n.status}</td>
-                  </tr>
-                `).join('')}
-              </tbody>
-            </table>
-          </div>
-        </body>
-        </html>
-      `;
-
-      printWindow.document.write(html);
-      printWindow.document.close();
-    }
-
-    // --- View Mode Searchable Elements List Explorer ---
     function renderElementsList() {
       if (!dom.elementsList) return;
       dom.elementsList.innerHTML = '';
@@ -1562,6 +1237,10 @@
       const filteredNodes = state.nodes.filter(n =>
         n.label.toLowerCase().includes(query) ||
         (n.ip && n.ip.toLowerCase().includes(query)) ||
+        (n.mac && n.mac.toLowerCase().includes(query)) ||
+        (n.location && n.location.toLowerCase().includes(query)) ||
+        (n.description && n.description.toLowerCase().includes(query)) ||
+        (n.phoneNumber && n.phoneNumber.toLowerCase().includes(query)) ||
         n.type.toLowerCase().includes(query)
       );
 
@@ -1581,12 +1260,14 @@
           }`;
 
           const iconName = DEVICE_ICONS[node.type] || 'network';
+          const subInfo = node.type === 'unmanaged_switch' ? 'Unmanaged L2' : (node.ip || 'No IP') + (node.phoneNumber ? ` · ${node.phoneNumber}` : '');
+
           card.innerHTML = `
             <div class="flex items-center gap-2.5 min-w-0">
               <i data-lucide="${iconName}" class="w-4 h-4 shrink-0 text-slate-500"></i>
               <div class="truncate">
                 <div class="truncate font-semibold">${node.label}</div>
-                <div class="text-[10px] font-mono text-slate-400 truncate">${node.ip || 'No IP'}</div>
+                <div class="text-[10px] font-mono text-slate-400 truncate">${subInfo}</div>
               </div>
             </div>
             <i data-lucide="chevron-right" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
@@ -1642,7 +1323,6 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // --- Right Sidebar Inspector & Characteristics Summary ---
     function showInspector(item, type = 'node') {
       if (!dom.inspectorBody) return;
       dom.inspectorPanel.classList.remove('translate-x-full', 'hidden');
@@ -1654,8 +1334,11 @@
         dom.inspectorTitle.textContent = item.label;
         dom.inspectorIcon.innerHTML = `<i data-lucide="${iconName}" class="w-4 h-4"></i>`;
 
+        const isUnmanaged = item.type === 'unmanaged_switch';
+        const isPhone = item.type === 'ip_phone';
+
         if (isViewMode) {
-          // Read-Only Characteristics Summary
+          // Read-Only Summary Mode
           const neighbors = state.edges
             .filter(e => e.source === item.id || e.target === item.id)
             .map(e => {
@@ -1673,12 +1356,23 @@
 
             <div class="space-y-3">
               <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
-                <div class="flex justify-between"><span class="text-slate-400">Category:</span><span class="font-semibold capitalize">${item.type}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">IP Address:</span><span class="font-mono font-semibold">${item.ip || 'Unassigned'}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Addressing:</span><span class="capitalize">${item.ipType || 'static'}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">DHCP Role:</span><span class="capitalize">${item.dhcpRole || 'disabled'}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Category:</span><span class="font-semibold capitalize">${item.type.replace('_', ' ')}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">${t('macAddressLabel')}:</span><span class="font-mono font-semibold">${item.mac || 'Unset'}</span></div>
+                ${isPhone ? `<div class="flex justify-between"><span class="text-slate-400">${t('phoneNumberLabel')}:</span><span class="font-semibold text-blue-500">${item.phoneNumber || 'Unset'}</span></div>` : ''}
+                ${isUnmanaged ? `<div class="p-2 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-400 rounded-lg text-[10px]">${t('unmanagedNote')}</div>` : `
+                  <div class="flex justify-between"><span class="text-slate-400">IP Address:</span><span class="font-mono font-semibold">${item.ip || 'Unassigned'}</span></div>
+                  <div class="flex justify-between"><span class="text-slate-400">Addressing:</span><span class="capitalize">${item.ipType || 'static'}</span></div>
+                  <div class="flex justify-between"><span class="text-slate-400">DHCP Role:</span><span class="capitalize">${item.dhcpRole || 'disabled'}</span></div>
+                `}
                 <div class="flex justify-between"><span class="text-slate-400">Status:</span><span class="capitalize text-emerald-500 font-semibold">${item.status || 'online'}</span></div>
               </div>
+
+              ${(item.location || item.description) ? `
+                <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
+                  ${item.location ? `<div><span class="text-slate-400 block text-[10px]">${t('locationLabel')}</span><span class="font-medium">${item.location}</span></div>` : ''}
+                  ${item.description ? `<div class="pt-1"><span class="text-slate-400 block text-[10px]">${t('descriptionLabel')}</span><span class="text-slate-600 dark:text-slate-300 leading-tight block">${item.description}</span></div>` : ''}
+                </div>
+              ` : ''}
 
               <div>
                 <h4 class="font-bold text-xs uppercase tracking-wider text-slate-400 mb-2">${t('connectedNeighbors')} (${neighbors.length})</h4>
@@ -1694,7 +1388,7 @@
             </div>
           `;
         } else {
-          // Interactive Edit Inspector Form
+          // Interactive Edit Form
           dom.inspectorBody.innerHTML = `
             <div class="space-y-3">
               <div>
@@ -1706,32 +1400,61 @@
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Device Type</label>
                 <select id="inp-node-type" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs capitalize">
                   ${Object.keys(DEVICE_ICONS).map(type => `
-                    <option value="${type}" ${item.type === type ? 'selected' : ''}>${type}</option>
+                    <option value="${type}" ${item.type === type ? 'selected' : ''}>${type.replace('_', ' ')}</option>
                   `).join('')}
                 </select>
               </div>
 
               <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">IP Address</label>
-                <input type="text" id="inp-node-ip" value="${item.ip || ''}" placeholder="192.168.1.1" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs font-mono" />
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">${t('macAddressLabel')}</label>
+                <input type="text" id="inp-node-mac" value="${item.mac || ''}" placeholder="00:1A:2B:3C:4D:5E" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs font-mono" />
+              </div>
+
+              ${isPhone ? `
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">${t('phoneNumberLabel')}</label>
+                  <input type="text" id="inp-node-phone" value="${item.phoneNumber || ''}" placeholder="Ext. 1001" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs font-semibold" />
+                </div>
+              ` : ''}
+
+              ${isUnmanaged ? `
+                <div class="p-2.5 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-300 rounded-xl text-xs">
+                  <div class="font-semibold mb-0.5">Unmanaged Switch</div>
+                  <div class="text-[11px] opacity-80">${t('unmanagedNote')}</div>
+                </div>
+              ` : `
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">IP Address</label>
+                  <input type="text" id="inp-node-ip" value="${item.ip || ''}" placeholder="192.168.1.1" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs font-mono" />
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">IP Assignment Mode</label>
+                  <select id="inp-node-iptype" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs">
+                    <option value="static" ${item.ipType === 'static' ? 'selected' : ''}>Static IP</option>
+                    <option value="dhcp" ${item.ipType === 'dhcp' ? 'selected' : ''}>Dynamic (DHCP Client)</option>
+                    <option value="reserved" ${item.ipType === 'reserved' ? 'selected' : ''}>DHCP Reserved Lease</option>
+                  </select>
+                </div>
+
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-500 mb-1">DHCP Role</label>
+                  <select id="inp-node-dhcprole" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs">
+                    <option value="disabled" ${item.dhcpRole === 'disabled' ? 'selected' : ''}>Disabled</option>
+                    <option value="server" ${item.dhcpRole === 'server' ? 'selected' : ''}>DHCP Server</option>
+                    <option value="passthrough" ${item.dhcpRole === 'passthrough' ? 'selected' : ''}>DHCP Passthrough / Relay</option>
+                  </select>
+                </div>
+              `}
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">${t('locationLabel')}</label>
+                <input type="text" id="inp-node-location" value="${item.location || ''}" placeholder="e.g. Server Room - Rack A" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs" />
               </div>
 
               <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">IP Assignment Mode</label>
-                <select id="inp-node-iptype" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs">
-                  <option value="static" ${item.ipType === 'static' ? 'selected' : ''}>Static IP</option>
-                  <option value="dhcp" ${item.ipType === 'dhcp' ? 'selected' : ''}>Dynamic (DHCP Client)</option>
-                  <option value="reserved" ${item.ipType === 'reserved' ? 'selected' : ''}>DHCP Reserved Lease</option>
-                </select>
-              </div>
-
-              <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">DHCP Role</label>
-                <select id="inp-node-dhcprole" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs">
-                  <option value="disabled" ${item.dhcpRole === 'disabled' ? 'selected' : ''}>Disabled</option>
-                  <option value="server" ${item.dhcpRole === 'server' ? 'selected' : ''}>DHCP Server</option>
-                  <option value="passthrough" ${item.dhcpRole === 'passthrough' ? 'selected' : ''}>DHCP Passthrough / Relay</option>
-                </select>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">${t('descriptionLabel')}</label>
+                <textarea id="inp-node-description" rows="2" placeholder="e.g. Primary gateway router for WAN connection" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs resize-none">${item.description || ''}</textarea>
               </div>
 
               <div>
@@ -1762,25 +1485,62 @@
 
           document.getElementById('inp-node-type').addEventListener('change', (e) => {
             item.type = e.target.value;
+            if (item.type === 'unmanaged_switch') {
+              item.ip = '';
+              item.ipType = 'none';
+              item.dhcpRole = 'disabled';
+            }
+            showInspector(item, 'node');
             renderNodes();
             renderElementsList();
             triggerAutoSave();
           });
 
-          document.getElementById('inp-node-ip').addEventListener('input', (e) => {
-            item.ip = e.target.value;
-            renderNodes();
+          document.getElementById('inp-node-mac').addEventListener('input', (e) => {
+            item.mac = e.target.value;
+            triggerAutoSave();
+          });
+
+          if (document.getElementById('inp-node-phone')) {
+            document.getElementById('inp-node-phone').addEventListener('input', (e) => {
+              item.phoneNumber = e.target.value;
+              renderElementsList();
+              triggerAutoSave();
+            });
+          }
+
+          if (document.getElementById('inp-node-ip')) {
+            document.getElementById('inp-node-ip').addEventListener('input', (e) => {
+              item.ip = e.target.value;
+              renderNodes();
+              renderElementsList();
+              triggerAutoSave();
+            });
+          }
+
+          if (document.getElementById('inp-node-iptype')) {
+            document.getElementById('inp-node-iptype').addEventListener('change', (e) => {
+              item.ipType = e.target.value;
+              triggerAutoSave();
+            });
+          }
+
+          if (document.getElementById('inp-node-dhcprole')) {
+            document.getElementById('inp-node-dhcprole').addEventListener('change', (e) => {
+              item.dhcpRole = e.target.value;
+              triggerAutoSave();
+            });
+          }
+
+          document.getElementById('inp-node-location').addEventListener('input', (e) => {
+            item.location = e.target.value;
             renderElementsList();
             triggerAutoSave();
           });
 
-          document.getElementById('inp-node-iptype').addEventListener('change', (e) => {
-            item.ipType = e.target.value;
-            triggerAutoSave();
-          });
-
-          document.getElementById('inp-node-dhcprole').addEventListener('change', (e) => {
-            item.dhcpRole = e.target.value;
+          document.getElementById('inp-node-description').addEventListener('input', (e) => {
+            item.description = e.target.value;
+            renderElementsList();
             triggerAutoSave();
           });
 
@@ -1795,11 +1555,11 @@
           });
         }
       } else if (type === 'edge') {
+        dom.inspectorTitle.textContent = 'Link Connection';
+        dom.inspectorIcon.innerHTML = `<i data-lucide="cable" class="w-4 h-4"></i>`;
+
         const srcNode = state.nodes.find(n => n.id === item.source);
         const tgtNode = state.nodes.find(n => n.id === item.target);
-
-        dom.inspectorTitle.textContent = `${srcNode ? srcNode.label : '?'} → ${tgtNode ? tgtNode.label : '?'}`;
-        dom.inspectorIcon.innerHTML = `<i data-lucide="cable" class="w-4 h-4"></i>`;
 
         if (isViewMode) {
           dom.inspectorBody.innerHTML = `
@@ -1810,65 +1570,60 @@
 
             <div class="space-y-3">
               <div class="bg-slate-50 dark:bg-slate-700/50 p-3 rounded-xl border border-slate-200 dark:border-slate-700 space-y-1.5">
-                <div class="flex justify-between"><span class="text-slate-400">Media Type:</span><span class="font-semibold capitalize">${item.mediaType}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Source:</span><span class="font-semibold">${srcNode ? srcNode.label : '?'}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Target:</span><span class="font-semibold">${tgtNode ? tgtNode.label : '?'}</span></div>
+                <div class="flex justify-between"><span class="text-slate-400">Media Type:</span><span class="capitalize font-semibold">${item.mediaType || 'ethernet'}</span></div>
                 <div class="flex justify-between"><span class="text-slate-400">Link Speed:</span><span class="font-mono font-semibold">${item.speed || '1 Gbps'}</span></div>
-                <div class="flex justify-between"><span class="text-slate-400">Label:</span><span>${item.label || 'Unlabeled'}</span></div>
-              </div>
-
-              <div class="space-y-1.5">
-                <button onclick="focusNode('${item.source}')" class="w-full p-2 bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 rounded-lg border border-slate-200 dark:border-slate-700 text-left flex items-center justify-between">
-                  <span class="text-slate-400">Source:</span>
-                  <span class="font-semibold text-blue-500">${srcNode ? srcNode.label : '?'}</span>
-                </button>
-                <button onclick="focusNode('${item.target}')" class="w-full p-2 bg-slate-50 dark:bg-slate-700/50 hover:bg-slate-100 rounded-lg border border-slate-200 dark:border-slate-700 text-left flex items-center justify-between">
-                  <span class="text-slate-400">Target:</span>
-                  <span class="font-semibold text-blue-500">${tgtNode ? tgtNode.label : '?'}</span>
-                </button>
+                ${item.label ? `<div class="flex justify-between"><span class="text-slate-400">Label:</span><span>${item.label}</span></div>` : ''}
               </div>
             </div>
           `;
         } else {
           dom.inspectorBody.innerHTML = `
             <div class="space-y-3">
+              <div class="p-2 bg-slate-100 dark:bg-slate-700 rounded-xl text-xs space-y-1">
+                <div class="font-semibold">${srcNode ? srcNode.label : '?'} ➔ ${tgtNode ? tgtNode.label : '?'}</div>
+              </div>
+
               <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Link Label / Annotation</label>
-                <input type="text" id="inp-edge-label" value="${item.label || ''}" placeholder="Trunk / Uplink" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs" />
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Link Speed / Bandwidth</label>
+                <select id="inp-edge-speed" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs">
+                  <option value="10 Mbps" ${item.speed === '10 Mbps' ? 'selected' : ''}>10 Mbps (Legacy Ethernet)</option>
+                  <option value="100 Mbps" ${item.speed === '100 Mbps' ? 'selected' : ''}>100 Mbps (Fast Ethernet)</option>
+                  <option value="1 Gbps" ${item.speed === '1 Gbps' ? 'selected' : ''}>1 Gbps (Gigabit)</option>
+                  <option value="2.5 Gbps" ${item.speed === '2.5 Gbps' ? 'selected' : ''}>2.5 Gbps (Multi-Gig)</option>
+                  <option value="10 Gbps" ${item.speed === '10 Gbps' ? 'selected' : ''}>10 Gbps (10G Fiber/Copper)</option>
+                  <option value="Wi-Fi 6" ${item.speed === 'Wi-Fi 6' ? 'selected' : ''}>Wi-Fi 6 (1.2 Gbps Wireless)</option>
+                  <option value="Wi-Fi 7" ${item.speed === 'Wi-Fi 7' ? 'selected' : ''}>Wi-Fi 7 (5.8 Gbps Wireless)</option>
+                </select>
               </div>
 
               <div>
                 <label class="block text-[11px] font-semibold text-slate-500 mb-1">Cable / Media Type</label>
                 <select id="inp-edge-media" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs">
                   <option value="ethernet" ${item.mediaType === 'ethernet' ? 'selected' : ''}>Ethernet Cable (Cat6a)</option>
-                  <option value="fiber" ${item.mediaType === 'fiber' ? 'selected' : ''}>Fiber Optic (SFP+)</option>
-                  <option value="wireless" ${item.mediaType === 'wireless' ? 'selected' : ''}>Wireless Wi-Fi Link</option>
-                  <option value="coax" ${item.mediaType === 'coax' ? 'selected' : ''}>Coaxial / Broadband DSL</option>
+                  <option value="fiber" ${item.mediaType === 'fiber' ? 'selected' : ''}>Fiber Optic</option>
+                  <option value="wireless" ${item.mediaType === 'wireless' ? 'selected' : ''}>Wireless (Wi-Fi)</option>
+                  <option value="coax" ${item.mediaType === 'coax' ? 'selected' : ''}>Coaxial / DSL</option>
                 </select>
               </div>
 
               <div>
-                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Link Speed / Bandwidth</label>
-                <select id="inp-edge-speed" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs font-mono">
-                  <option value="10 Mbps" ${item.speed === '10 Mbps' ? 'selected' : ''}>10 Mbps</option>
-                  <option value="100 Mbps" ${item.speed === '100 Mbps' ? 'selected' : ''}>100 Mbps</option>
-                  <option value="1 Gbps" ${item.speed === '1 Gbps' ? 'selected' : ''}>1 Gbps</option>
-                  <option value="2.5 Gbps" ${item.speed === '2.5 Gbps' ? 'selected' : ''}>2.5 Gbps</option>
-                  <option value="10 Gbps" ${item.speed === '10 Gbps' ? 'selected' : ''}>10 Gbps</option>
-                  <option value="Wi-Fi 6" ${item.speed === 'Wi-Fi 6' ? 'selected' : ''}>Wi-Fi 6 (1.2 Gbps)</option>
-                  <option value="Wi-Fi 7" ${item.speed === 'Wi-Fi 7' ? 'selected' : ''}>Wi-Fi 7 (5.8 Gbps)</option>
-                </select>
+                <label class="block text-[11px] font-semibold text-slate-500 mb-1">Custom Link Label</label>
+                <input type="text" id="inp-edge-label" value="${item.label || ''}" placeholder="e.g. Uplink Trunk Port 1" class="w-full bg-slate-100 dark:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-600 focus:border-blue-500 outline-none text-xs" />
               </div>
 
               <div class="pt-3 border-t border-slate-200 dark:border-slate-700">
                 <button id="btn-delete-element" class="w-full py-2 bg-rose-100 dark:bg-rose-900/40 hover:bg-rose-200 text-rose-600 dark:text-rose-400 font-semibold rounded-xl text-xs transition-all flex items-center justify-center gap-2">
                   <i data-lucide="trash-2" class="w-4 h-4"></i>
-                  <span>Delete Connection</span>
+                  <span>Delete Link</span>
                 </button>
               </div>
             </div>
           `;
 
-          document.getElementById('inp-edge-label').addEventListener('input', (e) => {
-            item.label = e.target.value;
+          document.getElementById('inp-edge-speed').addEventListener('change', (e) => {
+            item.speed = e.target.value;
             renderEdges();
             renderElementsList();
             triggerAutoSave();
@@ -1881,9 +1636,10 @@
             triggerAutoSave();
           });
 
-          document.getElementById('inp-edge-speed').addEventListener('change', (e) => {
-            item.speed = e.target.value;
+          document.getElementById('inp-edge-label').addEventListener('input', (e) => {
+            item.label = e.target.value;
             renderEdges();
+            renderElementsList();
             triggerAutoSave();
           });
 
@@ -1896,102 +1652,295 @@
       if (window.lucide) lucide.createIcons();
     }
 
-    // --- Mode Switcher Engine ---
-    function setMode(newMode) {
-      state.mode = newMode;
-      state.connectingSourceId = null;
-      if (dom.draftEdge) dom.draftEdge.classList.add('hidden');
+    function renderProjectTabs() {
+      if (!dom.projectTabs) return;
+      dom.projectTabs.innerHTML = '';
 
-      [dom.btnModeSelect, dom.btnModeConnect, dom.btnModeView].forEach(btn => {
-        if (!btn) return;
-        btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-slate-600 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white transition-all';
+      state.projects.forEach(proj => {
+        const isActive = proj.id === state.activeProjectId;
+        const tab = document.createElement('div');
+        tab.className = `px-3 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-2 cursor-pointer shrink-0 transition-all border ${
+          isActive
+            ? 'bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-blue-300 border-blue-200 dark:border-blue-800 shadow-sm'
+            : 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-transparent hover:bg-slate-200 dark:hover:bg-slate-700'
+        }`;
+
+        tab.innerHTML = `
+          <span class="truncate max-w-[120px]">${proj.name}</span>
+          <span class="text-[10px] opacity-60">v${proj.version}</span>
+        `;
+
+        // Tab Close (x) button
+        const closeBtn = document.createElement('button');
+        closeBtn.className = 'hover:bg-slate-200 dark:hover:bg-slate-700 p-1 rounded-full transition-colors text-slate-400 hover:text-rose-500';
+        closeBtn.innerHTML = '<i data-lucide="x" class="w-3 h-3"></i>';
+        closeBtn.title = 'Close Project';
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeProjectTab(proj.id);
+        });
+
+        tab.appendChild(closeBtn);
+
+        tab.addEventListener('click', () => {
+          if (!isActive) switchProject(proj.id);
+        });
+
+        dom.projectTabs.appendChild(tab);
       });
 
-      if (newMode === 'select' && dom.btnModeSelect) {
-        dom.btnModeSelect.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm font-semibold transition-all';
-        dom.paletteContainer.classList.remove('hidden');
-        dom.explorerContainer.classList.add('hidden');
-        dom.sidebarTitle.textContent = t('devicePalette');
-      } else if (newMode === 'connect' && dom.btnModeConnect) {
-        dom.btnModeConnect.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm font-semibold transition-all';
-        dom.paletteContainer.classList.remove('hidden');
-        dom.explorerContainer.classList.add('hidden');
-        dom.sidebarTitle.textContent = t('devicePalette');
-      } else if (newMode === 'view' && dom.btnModeView) {
-        dom.btnModeView.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm font-semibold transition-all';
-        dom.paletteContainer.classList.add('hidden');
-        dom.explorerContainer.classList.remove('hidden');
-        dom.sidebarTitle.textContent = 'Elements Explorer';
-        renderElementsList();
-      }
-
-      renderNodes();
-      renderEdges();
+      if (window.lucide) lucide.createIcons();
     }
 
-    function addDeviceToCanvas(type) {
-      if (state.mode === 'view') return;
+    function switchProject(id) {
+      const proj = state.projects.find(p => p.id === id);
+      if (!proj) return;
 
-      const rect = dom.svg.getBoundingClientRect();
-      const centerScreenX = rect.width / 2;
-      const centerScreenY = rect.height / 2;
-      const worldCenter = screenToWorld(centerScreenX, centerScreenY);
-
-      // Add small offset jitter for consecutive nodes
-      const jitterX = (Math.random() - 0.5) * 40;
-      const jitterY = (Math.random() - 0.5) * 40;
-      const snapped = snapPoint(worldCenter.x + jitterX, worldCenter.y + jitterY);
-
-      const newNode = {
-        id: `node_${Date.now()}_${state.nodeCounter++}`,
-        type: type,
-        label: `${type.charAt(0).toUpperCase() + type.slice(1)} ${state.nodes.length + 1}`,
-        ip: `192.168.1.${100 + state.nodes.length}`,
-        ipType: 'dhcp',
-        dhcpRole: type === 'router' || type === 'modem' ? 'server' : 'disabled',
-        status: 'online',
-        x: snapped.x,
-        y: snapped.y
-      };
-
-      state.nodes.push(newNode);
-      state.selectedNodeId = newNode.id;
+      state.activeProjectId = proj.id;
+      state.currentProjectName = proj.name;
+      state.currentProjectVersion = proj.version;
+      state.nodes = proj.nodes || [];
+      state.edges = proj.edges || [];
+      state.selectedNodeId = null;
       state.selectedEdgeId = null;
 
+      hideInspector();
+      renderProjectTabs();
       renderNodes();
       renderEdges();
       renderElementsList();
-      showInspector(newNode, 'node');
       triggerAutoSave();
     }
 
-    // --- Application Initialization Engine ---
-    window.addEventListener('DOMContentLoaded', async () => {
-      cacheDom();
+    async function closeProjectTab(id) {
+      if (state.projects.length <= 1) {
+        showModal({
+          title: 'Close Project',
+          message: 'Closing this project will reset to a new blank project. Continue?',
+          icon: 'alert-circle',
+          onConfirm: async () => {
+            await dbDeleteProject(id);
+            createNewBlankProject();
+          }
+        });
+        return;
+      }
+
+      await dbDeleteProject(id);
+      state.projects = state.projects.filter(p => p.id !== id);
+
+      if (state.activeProjectId === id) {
+        switchProject(state.projects[0].id);
+      } else {
+        renderProjectTabs();
+      }
+    }
+
+    function createNewBlankProject() {
+      const newId = `project_${Date.now()}`;
+      const newProj = {
+        id: newId,
+        name: `New Network ${state.projects.length + 1}`,
+        version: '1.0',
+        nodes: [],
+        edges: [],
+        updatedAt: new Date().toISOString()
+      };
+
+      state.projects.push(newProj);
+      switchProject(newId);
+    }
+
+    function triggerAutoSave() {
+      const current = state.projects.find(p => p.id === state.activeProjectId);
+      if (current) {
+        current.name = state.currentProjectName;
+        current.version = state.currentProjectVersion;
+        current.nodes = state.nodes;
+        current.edges = state.edges;
+        current.updatedAt = new Date().toISOString();
+
+        dbSaveProject(current);
+        renderProjectTabs();
+      }
+    }
+
+    function exportTopologyJson() {
+      const exportData = {
+        app: 'TopoCraft',
+        version: '2.0',
+        project: {
+          id: state.activeProjectId,
+          name: state.currentProjectName,
+          version: state.currentProjectVersion,
+          updatedAt: new Date().toISOString()
+        },
+        nodes: state.nodes,
+        edges: state.edges
+      };
+
+      const jsonStr = JSON.stringify(exportData, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${state.currentProjectName.toLowerCase().replace(/\s+/g, '_')}_v${state.currentProjectVersion}.json`;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    function exportTopologyPdf() {
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        showModal({
+          title: t('popupBlockedTitle'),
+          message: t('popupBlockedMsg'),
+          icon: 'alert-circle'
+        });
+        return;
+      }
+
+      const svgClone = dom.svg.cloneNode(true);
+
+      const html = `
+        <!DOCTYPE html>
+        <html>
+        <head>
+          <title>${state.currentProjectName} v${state.currentProjectVersion} - Network Report</title>
+          <script src="https://cdn.tailwindcss.com"><\/script>
+          <style>
+            body { font-family: system-ui, sans-serif; padding: 20px; }
+            @media print {
+              body { padding: 0; }
+              .no-print { display: none; }
+            }
+          </style>
+        </head>
+        <body class="bg-white text-slate-800">
+          <div class="no-print mb-4 flex justify-between items-center">
+            <h1 class="text-xl font-bold">Network Topology Report</h1>
+            <button onclick="window.print()" class="px-4 py-2 bg-blue-600 text-white font-semibold rounded-lg shadow">Print / Save as PDF</button>
+          </div>
+
+          <div class="border-b pb-4 mb-6">
+            <h2 class="text-2xl font-bold">${state.currentProjectName}</h2>
+            <p class="text-sm text-slate-500">Version ${state.currentProjectVersion} | Generated ${new Date().toLocaleString()}</p>
+          </div>
+
+          <div class="border rounded-xl p-4 mb-8 bg-slate-50">
+            <h3 class="font-bold text-sm text-slate-700 mb-2">Topology Map Diagram</h3>
+            <div class="w-full h-96 overflow-hidden">${svgClone.outerHTML}</div>
+          </div>
+
+          <div>
+            <h3 class="font-bold text-lg mb-3">Device Inventory (${state.nodes.length})</h3>
+            <table class="w-full text-xs text-left border-collapse border border-slate-200">
+              <thead>
+                <tr class="bg-slate-100">
+                  <th class="p-2 border">Label</th>
+                  <th class="p-2 border">Category</th>
+                  <th class="p-2 border">MAC Address</th>
+                  <th class="p-2 border">IP Address / Phone</th>
+                  <th class="p-2 border">Location</th>
+                  <th class="p-2 border">Status</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${state.nodes.map(n => `
+                  <tr>
+                    <td class="p-2 border font-semibold">${n.label}</td>
+                    <td class="p-2 border capitalize">${n.type.replace('_', ' ')}</td>
+                    <td class="p-2 border font-mono text-[10px]">${n.mac || '-'}</td>
+                    <td class="p-2 border font-mono">${n.type === 'unmanaged_switch' ? 'Unmanaged (No IP)' : (n.ip || 'Unassigned')} ${n.phoneNumber ? `(${n.phoneNumber})` : ''}</td>
+                    <td class="p-2 border">${n.location || '-'}</td>
+                    <td class="p-2 border capitalize">${n.status}</td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </body>
+        </html>
+      `;
+
+      printWindow.document.write(html);
+      printWindow.document.close();
+    }
+
+    function showModal({ title, message, icon = 'alert-circle', onConfirm }) {
+      dom.modalTitle.textContent = title;
+      dom.modalMessage.textContent = message;
+
+      if (onConfirm) {
+        dom.modalConfirmBtn.classList.remove('hidden');
+        dom.modalConfirmBtn.onclick = () => {
+          dom.modalGeneral.classList.add('hidden');
+          onConfirm();
+        };
+      } else {
+        dom.modalConfirmBtn.classList.add('hidden');
+      }
+
+      dom.modalGeneral.classList.remove('hidden');
+    }
+
+    window.onload = async function() {
+      // Initialize Theme
+      initTheme();
+
+      // Cache DOM Elements
+      dom.svg = document.getElementById('svg-canvas');
+      dom.viewportGroup = document.getElementById('viewport-group');
+      dom.edgesLayer = document.getElementById('edges-layer');
+      dom.nodesLayer = document.getElementById('nodes-layer');
+      dom.zoomIndicator = document.getElementById('zoom-indicator');
+      dom.snapStatus = document.getElementById('snap-status');
+      dom.inspectorPanel = document.getElementById('inspector-panel');
+      dom.inspectorTitle = document.getElementById('inspector-title');
+      dom.inspectorIcon = document.getElementById('inspector-icon');
+      dom.inspectorBody = document.getElementById('inspector-body');
+      dom.leftSidebar = document.getElementById('left-sidebar');
+      dom.paletteHeader = document.getElementById('palette-header');
+      dom.explorerHeader = document.getElementById('explorer-header');
+      dom.paletteList = document.getElementById('palette-list');
+      dom.elementsList = document.getElementById('elements-list');
+      dom.inpSearchElements = document.getElementById('inp-search-elements');
+      dom.projectTabs = document.getElementById('project-tabs');
+      dom.exportDropdown = document.getElementById('export-dropdown');
+      dom.inputJsonFile = document.getElementById('input-json-file');
+      dom.modalGeneral = document.getElementById('modal-general');
+      dom.modalTitle = document.getElementById('modal-title');
+      dom.modalMessage = document.getElementById('modal-message');
+      dom.modalConfirmBtn = document.getElementById('btn-modal-confirm');
+
+      // Initialize IndexedDB
       await initIndexedDB();
 
-      // Setup Keyboard Shortcuts
-      window.addEventListener('keydown', (e) => {
-        if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT' || e.target.tagName === 'TEXTAREA') return;
-        const key = e.key.toLowerCase();
-        if (key === 'v') setMode('select');
-        else if (key === 'c') setMode('connect');
-        else if (key === 'e') setMode('view');
-        else if (key === 'g') {
-          state.snapToGrid = !state.snapToGrid;
-          dom.btnToggleGrid.classList.toggle('bg-blue-100', state.snapToGrid);
-        } else if (key === 'delete' || key === 'backspace') {
-          if (state.selectedNodeId) deleteNode(state.selectedNodeId);
-          else if (state.selectedEdgeId) deleteEdge(state.selectedEdgeId);
-        }
-      });
+      // Load Saved Projects or Initialize Default
+      let savedProjects = await dbGetAllProjects();
 
-      // Bind Mode Buttons
-      if (dom.btnModeSelect) dom.btnModeSelect.addEventListener('click', () => setMode('select'));
-      if (dom.btnModeConnect) dom.btnModeConnect.addEventListener('click', () => setMode('connect'));
-      if (dom.btnModeView) dom.btnModeView.addEventListener('click', () => setMode('view'));
+      if (savedProjects.length === 0) {
+        const { nodes, edges } = getDefaultInitialNodesAndEdges();
+        const initialProj = {
+          id: `project_${Date.now()}`,
+          name: 'Enterprise Network Map',
+          version: '1.0',
+          nodes,
+          edges,
+          updatedAt: new Date().toISOString()
+        };
+        await dbSaveProject(initialProj);
+        savedProjects = [initialProj];
+      }
 
-      // Bind Palette Buttons
+      state.projects = savedProjects;
+      switchProject(savedProjects[0].id);
+
+      // Setup Controls & Events
+      setupPointerEvents();
+
+      // Palette Button Drag & Drop Add
       document.querySelectorAll('.btn-add-device').forEach(btn => {
         btn.addEventListener('click', () => {
           const type = btn.getAttribute('data-device-type');
@@ -1999,98 +1948,159 @@
         });
       });
 
-      // Bind Navigation Zoom Buttons
-      document.getElementById('btn-zoom-in').addEventListener('click', () => zoomAtScreenPoint(1.2, dom.svg.clientWidth / 2, dom.svg.clientHeight / 2));
-      document.getElementById('btn-zoom-out').addEventListener('click', () => zoomAtScreenPoint(0.8, dom.svg.clientWidth / 2, dom.svg.clientHeight / 2));
-      document.getElementById('btn-zoom-fit').addEventListener('click', zoomToFit);
-      document.getElementById('btn-zoom-reset').addEventListener('click', resetZoomAndCenter);
+      // Mode Switch Buttons
+      document.getElementById('btn-mode-select').addEventListener('click', () => {
+        state.mode = 'select';
+        dom.paletteHeader.classList.remove('hidden');
+        dom.paletteList.classList.remove('hidden');
+        dom.explorerHeader.classList.add('hidden');
+        dom.elementsList.classList.add('hidden');
 
-      // Search Filter
-      if (dom.inpSearchElements) dom.inpSearchElements.addEventListener('input', renderElementsList);
-
-      // Close Inspector Button
-      if (dom.btnCloseInspector) dom.btnCloseInspector.addEventListener('click', hideInspector);
-
-      // Grid Snap Toggle Button
-      if (dom.btnToggleGrid) {
-        dom.btnToggleGrid.addEventListener('click', () => {
-          state.snapToGrid = !state.snapToGrid;
-          dom.btnToggleGrid.classList.toggle('bg-blue-100', state.snapToGrid);
-          dom.btnToggleGrid.classList.toggle('dark:bg-blue-900/50', state.snapToGrid);
-        });
-      }
-
-      // Language Switcher
-      if (dom.btnToggleLang) {
-        dom.btnToggleLang.addEventListener('click', () => {
-          state.lang = state.lang === 'en' ? 'es' : 'en';
-          localStorage.setItem('topocraft_lang', state.lang);
-          applyTranslations();
-          renderElementsList();
-          if (state.selectedNodeId) {
-            const node = state.nodes.find(n => n.id === state.selectedNodeId);
-            if (node) showInspector(node, 'node');
-          }
-        });
-      }
-
-      // Import / Export Menu Toggle & Handlers
-      const btnExportMenu = document.getElementById('btn-export-menu');
-      const dropdown = document.getElementById('export-dropdown');
-      btnExportMenu.addEventListener('click', (e) => {
-        e.stopPropagation();
-        dropdown.classList.toggle('hidden');
+        document.getElementById('btn-mode-select').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm';
+        document.getElementById('btn-mode-connect').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        document.getElementById('btn-mode-view').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        hideInspector();
       });
-      document.addEventListener('click', () => dropdown.classList.add('hidden'));
+
+      document.getElementById('btn-mode-connect').addEventListener('click', () => {
+        state.mode = 'connect';
+        dom.paletteHeader.classList.remove('hidden');
+        dom.paletteList.classList.remove('hidden');
+        dom.explorerHeader.classList.add('hidden');
+        dom.elementsList.classList.add('hidden');
+
+        document.getElementById('btn-mode-connect').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm';
+        document.getElementById('btn-mode-select').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        document.getElementById('btn-mode-view').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        hideInspector();
+      });
+
+      document.getElementById('btn-mode-view').addEventListener('click', () => {
+        state.mode = 'view';
+        dom.paletteHeader.classList.add('hidden');
+        dom.paletteList.classList.add('hidden');
+        dom.explorerHeader.classList.remove('hidden');
+        dom.elementsList.classList.remove('hidden');
+
+        document.getElementById('btn-mode-view').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all bg-white dark:bg-slate-800 text-blue-600 dark:text-blue-400 shadow-sm';
+        document.getElementById('btn-mode-select').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        document.getElementById('btn-mode-connect').className = 'px-3 py-1.5 rounded-lg text-xs font-medium flex items-center gap-1.5 transition-all text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200';
+        
+        renderElementsList();
+        hideInspector();
+      });
+
+      // Zoom Controls
+      document.getElementById('btn-zoom-in').addEventListener('click', () => {
+        state.zoom = Math.min(3.0, state.zoom * 1.2);
+        updateViewportTransform();
+      });
+
+      document.getElementById('btn-zoom-out').addEventListener('click', () => {
+        state.zoom = Math.max(0.3, state.zoom / 1.2);
+        updateViewportTransform();
+      });
+
+      document.getElementById('btn-zoom-reset').addEventListener('click', () => {
+        state.zoom = 1;
+        state.panX = 0;
+        state.panY = 0;
+        updateViewportTransform();
+      });
+
+      // Grid Snap Toggle
+      document.getElementById('btn-toggle-grid').addEventListener('click', () => {
+        state.isGridSnap = !state.isGridSnap;
+        dom.snapStatus.textContent = state.isGridSnap ? 'Snap: ON' : 'Snap: OFF';
+      });
+
+      // Inspector Close Button
+      document.getElementById('btn-close-inspector').addEventListener('click', hideInspector);
+
+      // Search Explorer Listener
+      dom.inpSearchElements.addEventListener('input', renderElementsList);
+
+      // Language Toggle Button
+      document.getElementById('btn-toggle-lang').addEventListener('click', () => {
+        state.lang = state.lang === 'en' ? 'es' : 'en';
+        localStorage.setItem('topocraft_lang', state.lang);
+        updateLanguageUI();
+        renderElementsList();
+      });
+
+      // Dark Mode Toggle Button
+      document.getElementById('btn-toggle-theme').addEventListener('click', toggleTheme);
+
+      // Projects Manager Modal Trigger
+      document.getElementById('btn-open-projects-manager').addEventListener('click', openProjectsManagerModal);
+      document.getElementById('btn-close-projects-modal').addEventListener('click', () => {
+        document.getElementById('modal-projects-manager').classList.add('hidden');
+      });
+      document.getElementById('btn-modal-new-blank').addEventListener('click', () => {
+        createNewBlankProject();
+        document.getElementById('modal-projects-manager').classList.add('hidden');
+      });
+
+      // New Blank Map Button
+      document.getElementById('btn-new-blank-project').addEventListener('click', createNewBlankProject);
+
+      // Export Dropdown
+      document.getElementById('btn-export-menu').addEventListener('click', (e) => {
+        e.stopPropagation();
+        dom.exportDropdown.classList.toggle('hidden');
+      });
+
+      document.addEventListener('click', () => {
+        dom.exportDropdown.classList.add('hidden');
+      });
 
       document.getElementById('btn-export-json').addEventListener('click', exportTopologyJson);
-      document.getElementById('btn-export-png').addEventListener('click', exportTopologyPng);
       document.getElementById('btn-export-pdf').addEventListener('click', exportTopologyPdf);
 
-      const inputFileJson = document.getElementById('input-file-json');
-      document.getElementById('btn-import-json').addEventListener('click', () => inputFileJson.click());
-      inputFileJson.addEventListener('change', (e) => {
-        if (e.target.files.length > 0) {
-          importTopologyJson(e.target.files[0]);
-          e.target.value = '';
-        }
+      // Import JSON
+      document.getElementById('btn-import-json').addEventListener('click', () => {
+        dom.inputJsonFile.click();
       });
 
-      // Project Tabs & Manager
-      document.getElementById('btn-tab-blank').addEventListener('click', () => createNewProject('Blank Map', [], []));
-      document.getElementById('btn-tab-sample').addEventListener('click', () => {
-        const { nodes, edges } = getDefaultInitialNodesAndEdges();
-        createNewProject('Sample Topology', nodes, edges);
+      dom.inputJsonFile.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (event) => {
+          try {
+            const data = JSON.parse(event.target.result);
+            if (data.app === 'TopoCraft' && Array.isArray(data.nodes)) {
+              const importedProj = {
+                id: `project_${Date.now()}`,
+                name: (data.project && data.project.name) || 'Imported Map',
+                version: (data.project && data.project.version) || '1.0',
+                nodes: data.nodes,
+                edges: data.edges || [],
+                updatedAt: new Date().toISOString()
+              };
+              dbSaveProject(importedProj);
+              state.projects.push(importedProj);
+              switchProject(importedProj.id);
+            } else {
+              showModal({ title: t('importErrorTitle'), message: t('importErrorMsg') });
+            }
+          } catch (err) {
+            showModal({ title: t('importErrorTitle'), message: t('importErrorMsg') });
+          }
+        };
+        reader.readAsText(file);
       });
 
-      document.getElementById('inp-project-name').addEventListener('input', (e) => {
-        state.currentProjectName = e.target.value;
-        renderProjectTabs();
-        triggerAutoSave();
+      // General Modal Cancel Button
+      document.getElementById('btn-modal-cancel').addEventListener('click', () => {
+        dom.modalGeneral.classList.add('hidden');
       });
 
-      document.getElementById('inp-project-version').addEventListener('input', (e) => {
-        state.currentProjectVersion = e.target.value;
-        triggerAutoSave();
-      });
-
-      // Setup Pointer & Gesture Events
-      setupPointerEvents();
-
-      // Load Projects from IndexedDB
-      const savedProjects = await dbGetAllProjects();
-      if (savedProjects.length > 0) {
-        state.projects = savedProjects;
-        const lastActiveId = localStorage.getItem('topocraft_active_proj_id') || savedProjects[0].id;
-        await switchProject(lastActiveId);
-      } else {
-        const { nodes, edges } = getDefaultInitialNodesAndEdges();
-        await createNewProject('Office Network Map', nodes, edges);
-      }
-
-      applyTranslations();
-      zoomToFit();
-    });
+      // Apply initial Language and Lucide icons
+      updateLanguageUI();
+      if (window.lucide) lucide.createIcons();
+    };
   </script>
 </body>
 </html>
